@@ -1,8 +1,11 @@
 import tailwindcss from '@tailwindcss/vite'
 
+// Single source of truth for the backend URL. Vercel/Amplify may provide it under different names.
+const API_URL = process.env.API_URL || process.env.NUXT_PUBLIC_API_URL || process.env.VITE_APP_HOST_API || ''
+
 // Fail the build if the API URL uses plain HTTP in production
 if (process.env.NODE_ENV === 'production') {
-  const apiUrl = process.env.API_URL || ''
+  const apiUrl = API_URL
   if (apiUrl.startsWith('http://')) {
     throw new Error(`[SECURITY] API_URL must use HTTPS in production, got: ${apiUrl}`)
   }
@@ -34,7 +37,7 @@ export default defineNuxtConfig({
             'default-src': ["'self'"],
             'script-src': ["'self'", "'nonce-{{nonce}}'", "'strict-dynamic'"],
             'style-src': ["'self'", "'unsafe-inline'"],
-            'connect-src': ["'self'", process.env.API_URL || 'http://localhost:8000'],
+            'connect-src': ["'self'", API_URL || 'http://localhost:8000'],
             'img-src': ["'self'", 'data:', 'https://bimmerparts-public.s3.eu-central-1.amazonaws.com', 'https://besa-crm.s3.eu-central-1.amazonaws.com'],
             'frame-src': ['https://www.mollie.com'],
             'form-action': ["'self'", 'https://www.mollie.com'],
@@ -54,7 +57,7 @@ export default defineNuxtConfig({
             'default-src': ["'self'"],
             'script-src': ["'self'", "'nonce-{{nonce}}'", "'strict-dynamic'"],
             'style-src': ["'self'", "'unsafe-inline'"],
-            'connect-src': ["'self'", process.env.API_URL || 'http://localhost:8000'],
+            'connect-src': ["'self'", API_URL || 'http://localhost:8000'],
             'img-src': ["'self'", 'data:'],
             'frame-src': ["'none'"],
             'form-action': ["'self'"],
@@ -74,7 +77,7 @@ export default defineNuxtConfig({
             'default-src': ["'self'"],
             'script-src': ["'self'", "'nonce-{{nonce}}'", "'strict-dynamic'"],
             'style-src': ["'self'", "'unsafe-inline'"],
-            'connect-src': ["'self'", process.env.API_URL || 'http://localhost:8000'],
+            'connect-src': ["'self'", API_URL || 'http://localhost:8000'],
             'img-src': ["'self'", 'data:'],
             'frame-src': ["'none'"],
             'form-action': ["'self'"],
@@ -93,7 +96,7 @@ export default defineNuxtConfig({
     geocodeApiUrl: process.env.NUXT_GEOCODE_API_URL || '',
     geocodeApiKey: process.env.NUXT_GEOCODE_API_KEY || '',
     public: {
-      apiUrl: process.env.API_URL || 'http://127.0.0.1:8000/api',
+      apiUrl: API_URL || 'http://127.0.0.1:8000/api',
       // Google Tag Manager container (e.g. GTM-XXXXXXX). Only loaded when set; consent mode gates what fires.
       gtmId: process.env.NUXT_PUBLIC_GTM_ID || '',
     },
@@ -217,7 +220,7 @@ export default defineNuxtConfig({
         'style-src': ["'self'", "'unsafe-inline'"],
         'connect-src': [
           "'self'",
-          process.env.API_URL || 'http://localhost:8000',
+          API_URL || 'http://localhost:8000',
           'https://*.google-analytics.com',
           'https://*.googletagmanager.com',
         ],
@@ -276,7 +279,7 @@ export default defineNuxtConfig({
     // app/services/api.ts reads import.meta.env.NUXT_PUBLIC_API_URL. Feed it from API_URL (the variable
     // set on Vercel), otherwise the client falls back to http://127.0.0.1:8000 and every API call 404s.
     define: {
-      'import.meta.env.NUXT_PUBLIC_API_URL': JSON.stringify(process.env.NUXT_PUBLIC_API_URL || process.env.API_URL || ''),
+      'import.meta.env.NUXT_PUBLIC_API_URL': JSON.stringify(API_URL),
     },
   },
   // Never switch a page to Markdown based on the Accept header: the ISR cache would store that variant
