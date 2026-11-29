@@ -5,9 +5,6 @@ import { useCart } from '@/stores/cart'
 import { useLocale } from '@/stores/locale'
 import productService from '../services/product'
 
-// The cart keeps the visitor on the order: logo only, no menu or search
-definePageMeta({ layout: 'minimal' })
-
 const router = useRouter()
 const productLink = (item: { slug?: string }) => (item.slug ? `/producten/${item.slug}` : '/producten')
 const { cartItems, removeFromCart, updateQuantity, totalPrice } = useCart()
@@ -184,7 +181,7 @@ watch(cartItems, () => { loadBasketRecommendations() }, { immediate: true, deep:
 
           <!-- Order Summary -->
           <div class="lg:col-span-1">
-            <div class="bg-white rounded-lg p-6 sticky top-4">
+            <div class="bg-white rounded-lg p-6 sticky top-[calc(var(--header-h)+1rem)]">
               <div class="mb-6">
                 <div class="relative">
                   <input
