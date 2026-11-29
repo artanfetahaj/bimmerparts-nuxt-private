@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, computed, nextTick, onMounted, onBeforeUnmount, watch } from 'vue'
 import { ShoppingCart, Heart } from 'lucide-vue-next'
 import ProductCard from '@/components/ProductCard.vue'
 import ProductReviews from '@/components/ProductReviews/ProductReviews.vue'
@@ -66,8 +66,16 @@ const activeTab = ref('additional-info')
 const tabs = computed(() => [
   { id: 'additional-info', label: t('productDetail.description') },
   { id: 'details', label: t('productDetail.specifications') },
+  { id: 'fitment', label: t('productDetail.fitment') },
   { id: 'ratings', label: t('productDetail.reviews') },
 ])
+const tabsEl = ref<HTMLElement | null>(null)
+// "Bekijk de uitvoeringen" under the price: open the tab and bring it into view
+const showFitment = async () => {
+  activeTab.value = 'fitment'
+  await nextTick()
+  tabsEl.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 
 // Quantity
 const quantity = ref(1)
@@ -610,7 +618,7 @@ useSeoMeta({
             </div>
 
             <!-- Fitment for the car chosen in the header -->
-            <ProductFitment mode="status" :compatibility="product.compatibility" />
+            <ProductFitment mode="status" :compatibility="product.compatibility" @show-list="showFitment" />
 
             <!-- Product Attributes -->
             <div v-if="attributes.length > 0" class="space-y-4">
@@ -686,12 +694,10 @@ useSeoMeta({
         </div>
       </div>
 
-      <ProductFitment mode="list" :compatibility="product.compatibility" class="mb-10" />
-
       <!-- ════════════════════════════════════════════════════════════════════════
            Product Tabs
            ════════════════════════════════════════════════════════════════════════ -->
-      <div class="border border-gray-200 rounded-lg p-3 sm:p-6 mb-16 overflow-hidden">
+      <div ref="tabsEl" class="border border-gray-200 rounded-lg p-3 sm:p-6 mb-16 overflow-hidden scroll-mt-[var(--header-h,65px)]">
         <!-- Tab Navigation -->
         <div class="border-b border-gray-200 overflow-x-auto">
           <nav class="flex space-x-4 sm:space-x-8 min-w-0">
@@ -763,6 +769,11 @@ useSeoMeta({
             >
               {{ t('productDetail.noDetails') }}
             </div>
+          </div>
+
+          <!-- Fitment: hidden instead of left out, so the models stay in the server HTML for search engines -->
+          <div v-show="activeTab === 'fitment'">
+            <ProductFitment mode="list" :compatibility="product.compatibility" />
           </div>
 
           <!-- Ratings -->

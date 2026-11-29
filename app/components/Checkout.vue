@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { CircleCheck, Package, Store } from 'lucide-vue-next'
 import { useCart } from '../stores/cart'
 import { useLocale } from '../stores/locale'
 import SiteFooter from './SiteFooter.vue'
@@ -97,6 +98,10 @@ onMounted(() => {
 
 // Shipping and payment methods
 const selectedShippingMethod = ref<'store' | 'post'>('post')
+const shippingOptions = [
+  { id: 'post', label: 'checkout.viaPost', icon: Package },
+  { id: 'store', label: 'checkout.atOurStore', icon: Store },
+] as const
 const selectedPaymentMethod = ref('ideal')
 const acceptTerms = ref(false)
 // Off by default: a paid extra (EUR 20 reservation fee) must be chosen explicitly, never pre-selected.
@@ -191,8 +196,10 @@ const FALLBACK_METHODS: PaymentMethodOption[] = [
 ]
 const paymentMethods = ref<PaymentMethodOption[]>(FALLBACK_METHODS)
 
-// Apple Pay only works on Apple devices that have it set up; asking throws on an insecure page
+// Apple Pay only works on Apple devices that have it set up; asking throws on an insecure page. During local
+// development (http://localhost) it is always listed, so the checkout can be looked at; production builds do the check.
 const canUseApplePay = () => {
+  if (import.meta.dev) return true
   try {
     return !!(window as any).ApplePaySession?.canMakePayments()
   } catch {
@@ -336,20 +343,18 @@ const handleOrderNow = async () => {
   <div class="min-h-screen bg-gray-50">
     <!-- Main Content -->
     <div class="container mx-auto px-4 md:px-6 py-8">
-      <!-- The page has no menu, so this is the way back -->
-      <NuxtLink
-        to="/winkelwagen"
-        class="mb-6 inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:border-orange-500 hover:text-orange-500 transition-colors"
-      >
-        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
-          <path d="M19 12H5M12 19l-7-7 7-7"/>
-        </svg>
-        {{ t('checkout.backToCart') }}
-      </NuxtLink>
-
-      <!-- Page Title -->
-      <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900">{{ t('checkout.title') }}</h1>
+      <!-- Page title, with the way back next to it: the page has no menu -->
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">{{ t('checkout.title') }}</h1>
+        <NuxtLink
+          to="/winkelwagen"
+          class="ml-auto inline-flex items-center gap-1.5 sm:gap-2 rounded-lg border border-gray-300 bg-white px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 hover:border-orange-500 hover:text-orange-500 transition-colors"
+        >
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 shrink-0">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+          {{ t('checkout.backToCart') }}
+        </NuxtLink>
       </div>
 
       <!-- Checkout Content -->
@@ -795,24 +800,22 @@ const handleOrderNow = async () => {
                   </p>
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <button
-                      @click="selectedShippingMethod = 'post'"
-                      class="flex items-center justify-center space-x-3 p-4 border-2 rounded-lg transition-colors"
-                      :class="selectedShippingMethod === 'post' ? 'border-orange-500 bg-orange-50' : 'border-gray-200 hover:border-gray-300'"
+                      v-for="option in shippingOptions"
+                      :key="option.id"
+                      type="button"
+                      :aria-pressed="selectedShippingMethod === option.id"
+                      @click="selectedShippingMethod = option.id"
+                      class="flex items-center gap-3 p-3 border-2 rounded-lg text-left transition-colors cursor-pointer"
+                      :class="selectedShippingMethod === option.id ? 'border-stripe-dark bg-white' : 'border-gray-300 bg-white hover:border-gray-500'"
                     >
-                      <div class="w-8 h-8 flex items-center justify-center">
-                        <img src="/images/box-time.png" :alt="t('checkout.viaPost')" class="w-6 h-6" />
-                      </div>
-                      <span class="text-sm font-medium">{{ t('checkout.viaPost') }}</span>
-                    </button>
-                    <button
-                      @click="selectedShippingMethod = 'store'"
-                      class="flex items-center justify-center space-x-3 p-4 border-2 rounded-lg transition-colors"
-                      :class="selectedShippingMethod === 'store' ? 'border-orange-500 bg-orange-50' : 'border-gray-200 hover:border-gray-300'"
-                    >
-                      <div class="w-8 h-8 flex items-center justify-center">
-                        <img src="/images/building.png" :alt="t('checkout.atOurStore')" class="w-6 h-6" />
-                      </div>
-                      <span class="text-sm font-medium">{{ t('checkout.atOurStore') }}</span>
+                      <span
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors"
+                        :class="selectedShippingMethod === option.id ? 'bg-stripe-dark text-white' : 'bg-gray-100 text-stripe-dark'"
+                      >
+                        <component :is="option.icon" class="h-6 w-6" aria-hidden="true" />
+                      </span>
+                      <span class="text-sm font-semibold text-gray-900">{{ t(option.label) }}</span>
+                      <CircleCheck v-if="selectedShippingMethod === option.id" class="ml-auto h-5 w-5 shrink-0 text-stripe-dark" aria-hidden="true" />
                     </button>
                   </div>
 

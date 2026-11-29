@@ -11,6 +11,9 @@ const props = defineProps<{
   mode: 'status' | 'list'
 }>()
 
+// The status line asks the page to show the full list, which sits in a tab
+const emit = defineEmits<{ 'show-list': [] }>()
+
 const carStore = useCarVariantStore()
 
 const models = computed(() => props.compatibility?.models ?? [])
@@ -87,13 +90,13 @@ const verdict = computed<'none' | 'unknown' | 'fits' | 'fits-model' | 'no'>(() =
     <template v-else-if="verdict === 'fits-model'">
       <p class="flex items-start gap-2 font-medium text-amber-700">
         <span class="mt-1.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
-        <span>Past op het model, maar niet specifiek vermeld voor jouw {{ selectedLabel }}. <a href="#past-op" class="underline underline-offset-2">Bekijk de uitvoeringen</a></span>
+        <span>Past op het model, maar niet specifiek vermeld voor jouw {{ selectedLabel }}. <a href="#past-op" class="underline underline-offset-2" @click.prevent="emit('show-list')">Bekijk de uitvoeringen</a></span>
       </p>
     </template>
     <template v-else-if="verdict === 'no'">
       <p class="flex items-start gap-2 font-medium text-red-700">
         <span class="mt-1.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-red-600" aria-hidden="true"></span>
-        <span>Past niet op jouw {{ selectedLabel }}. <a href="#past-op" class="underline underline-offset-2">Bekijk waar het wel op past</a></span>
+        <span>Past niet op jouw {{ selectedLabel }}. <a href="#past-op" class="underline underline-offset-2" @click.prevent="emit('show-list')">Bekijk waar het wel op past</a></span>
       </p>
     </template>
     <template v-else-if="verdict === 'unknown'">
@@ -110,8 +113,7 @@ const verdict = computed<'none' | 'unknown' | 'fits' | 'fits-model' | 'no'>(() =
     </template>
   </div>
 
-  <section v-else id="past-op" class="scroll-mt-24">
-    <h2 class="text-xl font-bold text-gray-900 mb-1">Past op</h2>
+  <section v-else id="past-op" aria-label="Past op">
     <template v-if="hasFitment">
       <p class="text-sm text-gray-600 mb-4">Dit artikel is vastgelegd voor de volgende modellen{{ rows.some(r => r.variants.length) ? ' en uitvoeringen' : '' }}.</p>
       <ul class="divide-y divide-gray-200 border-y border-gray-200">
