@@ -277,10 +277,10 @@ export default defineNuxtConfig({
       'import.meta.env.NUXT_PUBLIC_API_URL': JSON.stringify(API_URL),
     },
   },
-  // Never switch a page to Markdown based on the Accept header: the ISR cache would store that variant
-  // and serve it to every visitor. The .md copies and llms.txt keep working.
+  // nuxt-ai-ready (bundled with @nuxtjs/seo) generates Markdown copies and, on Vercel, ended up serving a
+  // Markdown file for '/' and the 404 shell for '/producten'. Disabled until it is needed and tested.
   aiReady: {
-    contentNegotiation: 'disabled',
+    enabled: false,
   },
   //
   nitro: {
