@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { Trash2 } from 'lucide-vue-next'
 import { useCart } from '@/stores/cart'
 import { useLocale } from '@/stores/locale'
 import productService from '../services/product'
@@ -131,8 +132,14 @@ watch(cartItems, () => { loadBasketRecommendations() }, { immediate: true, deep:
                       />
                       <span class="text-sm font-semibold text-gray-900">€{{ (item.price * item.quantity).toFixed(2).replace('.', ',') }}</span>
                     </div>
-                    <button @click="removeFromCart(item.id)" class="text-red-500 hover:text-red-700 transition-colors text-xs mt-1">
-                      {{ t('cart.delete') }}
+                    <button
+                      type="button"
+                      @click="removeFromCart(item.id)"
+                      :aria-label="t('cart.delete')"
+                      :title="t('cart.delete')"
+                      class="mt-1 -ml-2 inline-flex h-9 w-9 items-center justify-center rounded-full text-stripe-dark hover:bg-gray-100 transition-colors cursor-pointer"
+                    >
+                      <Trash2 class="h-[18px] w-[18px]" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -151,8 +158,14 @@ watch(cartItems, () => { loadBasketRecommendations() }, { immediate: true, deep:
                       <div v-if="item.attributes && Object.keys(item.attributes).length > 0" class="text-xs text-gray-500 mt-0.5 space-y-0.5">
                         <span v-for="(val, key) in item.attributes" :key="key" class="block">{{ key }}: {{ val }}</span>
                       </div>
-                      <button @click="removeFromCart(item.id)" class="text-red-500 hover:text-red-700 transition-colors text-xs mt-1">
-                        {{ t('cart.delete') }}
+                      <button
+                        type="button"
+                        @click="removeFromCart(item.id)"
+                        :aria-label="t('cart.delete')"
+                        :title="t('cart.delete')"
+                        class="mt-1 -ml-2 inline-flex h-9 w-9 items-center justify-center rounded-full text-stripe-dark hover:bg-gray-100 transition-colors cursor-pointer"
+                      >
+                        <Trash2 class="h-[18px] w-[18px]" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
