@@ -18,7 +18,8 @@ const loading = ref(false)
 const error = ref(false)
 
 const columns: ColumnDef<CarModel>[] = [
-  { key: 'name',       label: 'Model',  cellClass: 'font-medium',            skeletonWidth: 'w-[160px]' },
+  { key: 'name',       label: 'Model',  cellClass: 'font-medium',            skeletonWidth: 'w-[160px]',
+    getValue: (row) => carNameNl(row.name) },
   { key: 'code',       label: 'Code',   cellClass: 'text-gray-500 uppercase', skeletonWidth: 'w-[60px]'  },
   { key: 'start_year', label: 'Vanaf',  cellClass: 'text-gray-500',           skeletonWidth: 'w-[40px]'  },
 ]

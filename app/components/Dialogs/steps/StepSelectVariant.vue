@@ -21,7 +21,8 @@ const columns: ColumnDef<CarVariant>[] = [
   { key: 'name',       label: 'Uitvoering', cellClass: 'font-medium',             skeletonWidth: 'w-[140px]' },
   { key: 'engine',     label: 'Motor',      cellClass: 'text-gray-500 uppercase',  skeletonWidth: 'w-[50px]',
     getValue: (row) => row.car_engine?.code ?? null },
-  { key: 'fuel_type',  label: 'Brandstof',  cellClass: 'text-gray-500 capitalize', skeletonWidth: 'w-[60px]'  },
+  { key: 'fuel_type',  label: 'Brandstof',  cellClass: 'text-gray-500', skeletonWidth: 'w-[60px]',
+    getValue: (row) => fuelTypeLabel(row.fuel_type) },
   { key: 'start_year', label: 'Vanaf',      cellClass: 'text-gray-500',            skeletonWidth: 'w-[40px]'  },
 ]
 

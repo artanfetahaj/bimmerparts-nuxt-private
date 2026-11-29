@@ -145,14 +145,14 @@ function yearRange(start?: number, end?: number) {
         <div class="flex items-center gap-4 p-5 border-b border-gray-100">
           <NuxtImg
             :src="`/car-models/${model.code}.webp`"
-            :alt="model.name"
+            :alt="carNameNl(model.name)"
             width="160"
             height="90"
             fit="inside"
             class="object-contain w-[130px] h-[75px] shrink-0"
           />
           <div class="flex-1 min-w-0">
-            <h3 class="text-base font-bold text-gray-900 leading-tight">{{ model.name }}</h3>
+            <h3 class="text-base font-bold text-gray-900 leading-tight">{{ carNameNl(model.name) }}</h3>
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
               <span class="text-xs font-mono bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{{ model.code }}</span>
               <span v-if="model.generation" class="text-xs text-gray-400">{{ model.generation }}</span>
@@ -185,7 +185,7 @@ function yearRange(start?: number, end?: number) {
             </div>
             <div class="flex items-center gap-4 shrink-0 text-xs text-gray-400">
               <span v-if="variant.car_engine?.code" class="font-mono bg-gray-100 px-1.5 py-0.5 rounded">{{ variant.car_engine.code }}</span>
-              <span v-if="variant.fuel_type" class="capitalize">{{ variant.fuel_type }}</span>
+              <span v-if="variant.fuel_type">{{ fuelTypeLabel(variant.fuel_type) }}</span>
               <span v-if="variant.start_year">{{ yearRange(variant.start_year, variant.end_year) }}</span>
               <svg class="w-4 h-4 text-gray-300 group-hover:text-orange-400 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path d="M9 18l6-6-6-6" />

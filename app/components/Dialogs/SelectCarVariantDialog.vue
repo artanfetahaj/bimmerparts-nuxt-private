@@ -152,7 +152,7 @@ function handleModelResolved(model: CarModel) {
             <div class="relative flex items-center justify-center px-8 pt-14 pb-6 animate-in fade-in-0 zoom-in-95 duration-500 delay-75">
               <NuxtImg
                 :src="store.selectedVariant ? `/car-models/${store.selectedVariant.car_model?.code}.webp` : `/car-models/${store.selectedModel!.code}.webp`"
-                :alt="store.selectedVariant ? store.selectedVariant.full_name : store.selectedModel!.name"
+                :alt="store.selectedVariant ? store.selectedVariant.full_name : carNameNl(store.selectedModel!.name)"
                 width="520"
                 height="280"
                 class="object-contain w-full max-w-[520px] h-auto drop-shadow-2xl"
@@ -161,11 +161,11 @@ function handleModelResolved(model: CarModel) {
 
             <div class="relative px-6 pb-6 flex flex-col gap-1 animate-in fade-in-0 slide-in-from-bottom-3 duration-500 delay-100">
               <h2 class="text-2xl font-bold tracking-tight text-white leading-tight">
-                {{ store.selectedVariant ? store.selectedVariant.full_name : store.selectedModel!.name }}
+                {{ store.selectedVariant ? store.selectedVariant.full_name : carNameNl(store.selectedModel!.name) }}
               </h2>
               <p class="text-sm text-gray-400">
                 <template v-if="store.selectedVariant">
-                  {{ store.selectedVariant.car_model?.name }}
+                  {{ carNameNl(store.selectedVariant.car_model?.name) }}
                   <template v-if="store.selectedVariant.car_model?.generation">
                     &middot; {{ store.selectedVariant.car_model.generation }}
                   </template>

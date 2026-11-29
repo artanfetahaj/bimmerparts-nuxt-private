@@ -558,7 +558,7 @@ const messages: Record<SupportedLocale, Record<string, string>> = {
     'checkout.orderSummary': 'Bestellingsoverzicht',
     'checkout.shippingPayment': 'Verzending & Betaalmethode',
     'checkout.payment.bank': 'Ideal / Wero',
-    'checkout.payment.card': 'Credit/debit cards',
+    'checkout.payment.card': 'Creditcard / debitcard',
     'checkout.card.number': 'Kaartnummer',
     'checkout.card.holder': 'Naam op kaart',
     'checkout.card.expiry': 'Vervaldatum',
