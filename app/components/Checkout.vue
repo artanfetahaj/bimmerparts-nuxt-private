@@ -691,7 +691,7 @@ const handleOrderNow = async () => {
                   <template v-else>€{{ deliveryFee.toFixed(2).replace('.', ',') }}</template>
                 </span>
               </div>
-              <p v-if="!needsShipping && installationRequested" class="text-xs text-gray-400 -mt-1">Geen verzendkosten — alles wordt bij ons geïnstalleerd.</p>
+              <p v-if="!needsShipping && installationRequested" class="text-xs text-gray-400 -mt-1">Geen verzendkosten, alles wordt bij ons geïnstalleerd.</p>
 
               <!-- BTW row -->
               <div class="flex justify-between text-sm pt-1">

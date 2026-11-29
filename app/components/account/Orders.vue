@@ -115,7 +115,7 @@ const formatPrice = (val: any) =>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
           <div>
             <p class="text-gray-500 mb-0.5">Date</p>
-            <p class="font-medium text-gray-900">{{ detail.created_at?.substring(0, 10) || '—' }}</p>
+            <p class="font-medium text-gray-900">{{ detail.created_at?.substring(0, 10) || '-' }}</p>
           </div>
           <div>
             <p class="text-gray-500 mb-0.5">Payment</p>
@@ -129,7 +129,7 @@ const formatPrice = (val: any) =>
           </div>
           <div>
             <p class="text-gray-500 mb-0.5">Shipping</p>
-            <p class="font-medium text-gray-900 capitalize">{{ detail.status || '—' }}</p>
+            <p class="font-medium text-gray-900 capitalize">{{ detail.status || '-' }}</p>
           </div>
         </div>
 

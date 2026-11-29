@@ -21,9 +21,9 @@ export const BMW_SERIES: BmwSeriesItem[] = [
   { series: '6 Series', label: '6 Serie', image: '/images/bmw-6-series.png' },
   { series: '7 Series', label: '7 Serie', image: '/images/bmw-7-series.png' },
   { series: '8 Series', label: '8 Serie', image: '/images/BMW-8-Series.png' },
-  { series: 'X',        label: 'X Serie', image: '/images/bmw-x-series.png' },
-  { series: 'Z',        label: 'Z Serie', image: '/images/bmw-z-series.png' },
-  { series: 'i',        label: 'i Serie', image: '/images/bmw-i8.png'       },
+  { series: 'X Series', label: 'X Serie', image: '/images/bmw-x-series.png' },
+  { series: 'Z Series', label: 'Z Serie', image: '/images/bmw-z-series.png' },
+  { series: 'i Series', label: 'i Serie', image: '/images/bmw-i8.png'       },
   { series: 'MINI',     label: 'MINI', image: '/images/MINI.png' },
 ]
 

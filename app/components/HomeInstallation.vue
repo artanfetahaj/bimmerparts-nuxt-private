@@ -28,63 +28,65 @@ const services = [
 </script>
 
 <template>
-  <section class="w-full py-20 overflow-hidden">
-    <div class="outer-container">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 xl:gap-20 items-start">
+  <!-- Full-bleed photo of the TOFFER Automotive workshop, text on the dark side -->
+  <section class="relative w-full overflow-hidden bg-zinc-950 py-20 lg:py-28">
+    <img
+      src="/images/New/Toffer-Automotive_Elin-de-Wilde-14-scaled.jpg"
+      alt="BMW M3 Cabrio op de brug in de werkplaats van TOFFER Automotive"
+      loading="lazy"
+      class="absolute inset-0 h-full w-full object-cover object-[75%_center]"
+    />
+    <div class="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/80 to-zinc-950/10 max-lg:from-zinc-950/90 max-lg:via-zinc-950/80 max-lg:to-zinc-950/60" aria-hidden="true" />
 
-        <!-- Copy -->
-        <div>
-          <h2 class="text-gray-900 font-black text-3xl sm:text-4xl leading-tight mb-4">
-            Onderdeel besteld? Laat het direct monteren.
-          </h2>
+    <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-zinc-950 via-zinc-950/70 to-transparent" aria-hidden="true" />
 
-          <p class="text-gray-600 text-base leading-relaxed mb-6 max-w-lg">
-            Via onze partner <a href="https://tofferautomotive.nl/" target="_blank" rel="noopener" class="text-gray-900 font-semibold underline decoration-orange-500 underline-offset-4 hover:text-orange-600 transition-colors">TOFFER Automotive</a> kunt u het
-            bestelde onderdeel direct laten monteren door BMW&nbsp;&amp;&nbsp;MINI specialisten.
-            Één aanspreekpunt, van het juiste onderdeel tot vakkundige installatie.
-          </p>
+    <div class="outer-container relative">
+      <div class="max-w-xl">
+        <h2 class="font-heading text-white font-black text-3xl sm:text-5xl leading-tight mb-5">
+          Onderdeel besteld? Laat het direct monteren.
+        </h2>
 
-          <ul class="mb-8 max-w-lg list-disc pl-5 space-y-1.5 text-sm text-gray-700 marker:text-gray-400">
-            <li>BMW &amp; MINI gecertificeerde monteurs</li>
-            <li>Volledig gegarandeerd vakmanschap</li>
-            <li>Geen extra zoekwerk, wij leveren het onderdeel</li>
-          </ul>
+        <p class="text-white/80 text-base leading-relaxed mb-6">
+          Via onze partner <a href="https://tofferautomotive.nl/" target="_blank" rel="noopener" class="text-white font-semibold underline decoration-orange-500 underline-offset-4 hover:text-orange-400 transition-colors">TOFFER Automotive</a> kunt u het
+          bestelde onderdeel direct laten monteren door BMW&nbsp;&amp;&nbsp;MINI specialisten.
+          Één aanspreekpunt, van het juiste onderdeel tot vakkundige installatie.
+        </p>
 
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <NuxtLink
-              to="/contact"
-              class="inline-flex items-center bg-orange-500 hover:bg-orange-600 text-zinc-900 text-sm font-semibold px-6 py-3 rounded-full transition-colors"
-            >
-              Montage aanvragen
-            </NuxtLink>
-            <NuxtLink
-              to="/over-ons"
-              class="text-gray-700 hover:text-orange-600 text-sm font-semibold underline decoration-gray-300 underline-offset-4 transition-colors"
-            >
-              Meer over TOFFER Automotive
-            </NuxtLink>
+        <ul class="mb-8 list-disc pl-5 space-y-1.5 text-sm text-white/80 marker:text-orange-500">
+          <li>BMW &amp; MINI gecertificeerde monteurs</li>
+          <li>Volledig gegarandeerd vakmanschap</li>
+          <li>Geen extra zoekwerk, wij leveren het onderdeel</li>
+        </ul>
+
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <NuxtLink
+            to="/contact"
+            class="inline-flex items-center bg-orange-500 hover:bg-orange-600 text-zinc-900 text-sm font-semibold px-6 py-3 rounded-full transition-colors"
+          >
+            Montage aanvragen
+          </NuxtLink>
+          <NuxtLink
+            to="/over-ons"
+            class="text-white/90 hover:text-white text-sm font-semibold underline decoration-white/40 underline-offset-4 transition-colors"
+          >
+            Meer over TOFFER Automotive
+          </NuxtLink>
+        </div>
+      </div>
+
+      <!-- What can be fitted -->
+      <div class="mt-14 lg:mt-20">
+        <p class="text-sm text-white/60 mb-3">Dit monteren we onder meer:</p>
+        <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8">
+          <div
+            v-for="service in services"
+            :key="service.title"
+            class="border-t border-white/20 py-4"
+          >
+            <dt class="text-sm font-semibold text-white leading-snug">{{ service.title }}</dt>
+            <dd class="text-sm text-white/70 mt-1 leading-relaxed">{{ service.description }}</dd>
           </div>
-        </div>
-
-        <!-- What can be fitted: a plain list, no icon tiles -->
-        <div>
-          <p class="text-sm text-gray-500 mb-3">Dit monteren we onder meer:</p>
-          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
-            <div
-              v-for="service in services"
-              :key="service.title"
-              class="border-t border-gray-200 py-4"
-            >
-              <dt class="text-sm font-semibold text-gray-900 leading-snug">{{ service.title }}</dt>
-              <dd class="text-sm text-gray-600 mt-1 leading-relaxed">{{ service.description }}</dd>
-            </div>
-          </dl>
-          <p class="border-t border-gray-200 pt-4 text-sm text-gray-600">
-            Officieel montagepartner van BimmerParts:
-            <a href="https://tofferautomotive.nl/" target="_blank" rel="noopener" class="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-orange-500">TOFFER Automotive</a>.
-          </p>
-        </div>
-
+        </dl>
       </div>
     </div>
   </section>

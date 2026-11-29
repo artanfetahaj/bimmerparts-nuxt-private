@@ -30,9 +30,10 @@ const onSale = computed(() =>
   <div>
     <HomeHero image="/images/hero.jpg" />
     <ServiceCards />
-    <HomeReviews />
+    <HomeSeriesTiles />
     <HomeInstallation />
     <BrandsRow />
+    <HomeReviews />
     <ProductSection v-if="onSale.length > 0" :title="'In de aanbieding'" :products="onSale" />
     <ProductSection :title="'Alle producten'" :products="allProducts" />
   </div>

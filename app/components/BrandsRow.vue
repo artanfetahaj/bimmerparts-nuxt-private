@@ -81,7 +81,7 @@ onMounted(async () => {
 <template>
   <section class="w-full bg-white py-8 border-t border-b border-gray-100">
     <div class="outer-container">
-      <h2 class="text-2xl font-normal text-gray-900 mb-6">Partnermerken</h2>
+      <h2 class="font-heading text-3xl font-black text-gray-900 mb-6">Partnermerken</h2>
       <div class="flex flex-wrap justify-between gap-6 md:gap-10">
         <NuxtLink
           v-for="brand in resolvedBrands"

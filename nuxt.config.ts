@@ -159,7 +159,7 @@ export default defineNuxtConfig({
   },
   seo: {
     meta: {
-      title: 'BimmerParts — Originele BMW Onderdelen',
+      title: 'BimmerParts, Originele BMW Onderdelen',
       description: 'Originele en aftermarket BMW onderdelen voor alle modellen. Snel geleverd vanuit eigen voorraad.',
       themeColor: [
         { content: '#18181b', media: '(prefers-color-scheme: dark)' },
@@ -176,7 +176,7 @@ export default defineNuxtConfig({
       ogLocale: 'nl_NL',
       ogType: 'website',
       ogUrl: 'https://bimmerparts.nl',
-      ogTitle: 'BimmerParts — Originele BMW Onderdelen',
+      ogTitle: 'BimmerParts, Originele BMW Onderdelen',
       ogImage: '/images/hero2.png',
       twitterImage: '/images/hero2.png',
 

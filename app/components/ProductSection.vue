@@ -33,11 +33,11 @@ const tabs = computed(() => [
 </script>
 
 <template>
-  <section class="w-full bg-white py-8">
+  <section class="w-full bg-gray-50 py-12">
     <div class="outer-container">
       <!-- Title -->
       <div class="mb-6 flex items-center justify-between">
-        <h2 class="text-2xl font-normal text-gray-900">{{ props.title }}</h2>
+        <h2 class="font-heading text-3xl font-black text-gray-900">{{ props.title }}</h2>
         <button 
           v-if="props.title === t('products.allProducts')"
           @click="emit('navigateToProducts')"

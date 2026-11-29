@@ -47,10 +47,9 @@ const next = () => {
           <h2 class="text-white text-3xl font-black leading-tight">
             Beoordelingen van echte BMW-rijders
           </h2>
-          <p class="mt-2 text-sm text-white/60">
-            Uitgelicht uit onze reviews op
-            <a href="https://nl.trustpilot.com/review/bimmerparts.nl" target="_blank" rel="noopener noreferrer" class="underline decoration-white/30 underline-offset-4 hover:text-white">Trustpilot</a>.
-          </p>
+          <div class="mt-4">
+            <TrustpilotBadge dark />
+          </div>
         </div>
 
         <!-- Prev / Next arrows -->

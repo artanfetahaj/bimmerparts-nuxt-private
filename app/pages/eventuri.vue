@@ -40,7 +40,7 @@ const eventuriLink = computed(() =>
             </h1>
             <div class="w-12 h-1 bg-orange-500 rounded-full" />
             <p class="text-lg text-gray-600 leading-relaxed max-w-lg">
-              Eventuri is opgericht door een team van ingenieurs en enthousiastelingen met een achtergrond in luchtvaart en tuning — allemaal met een gedeelde passie voor auto's en prestaties.
+              Eventuri is opgericht door een team van ingenieurs en enthousiastelingen met een achtergrond in luchtvaart en tuning, allemaal met een gedeelde passie voor auto's en prestaties.
             </p>
             <p class="text-gray-600 leading-relaxed max-w-lg">
               Na jarenlang verschillende air intakes voor eigen auto's te hebben geprobeerd en teleurstelling over de prestatiewinsten, besloten ze het heft in eigen handen te nemen en het boek te herschrijven. Bovenal om een nieuwe maatstaf te stellen op het gebied van het ontwerp en de technologie van de inlaat, om systemen te ontwikkelen die echte winst opleveren en vervolgens om echte cijfers te publiceren.
@@ -77,7 +77,7 @@ const eventuriLink = computed(() =>
           </div>
           <div class="space-y-4 text-gray-300 leading-relaxed">
             <p>Eventuri systemen zijn uitgebreid ontwikkeld met behulp van geavanceerde ontwerp-, test- en prototypingmethoden. Met de focus op prestaties ondergaat elk ontwerp een <strong class="text-white">CFD-analyse</strong> en wordt vervolgens in de prototypefase gevalideerd door middel van volumetrische luchtstroom, inlaattemperatuur en uitgebreide testen op de rollenbank.</p>
-            <p>Voor elk onderdeel worden alleen de beste materialen geselecteerd — tot en met de keuze van bevestigingsmiddelen en bevestigingen — om ervoor te zorgen dat de kwaliteit van het eindproduct ongeëvenaard is.</p>
+            <p>Voor elk onderdeel worden alleen de beste materialen geselecteerd, tot en met de keuze van bevestigingsmiddelen en bevestigingen, om ervoor te zorgen dat de kwaliteit van het eindproduct ongeëvenaard is.</p>
             <p>Na vele jaren van teleurstelling over de gebruikelijke aftermarket-inlaatsystemen, is Eventuri er trots op de lat hoger te leggen en inlaatsystemen te creëren die een nieuwe standaard zetten en de prestaties van uw voertuig daadwerkelijk verbeteren.</p>
           </div>
         </div>
