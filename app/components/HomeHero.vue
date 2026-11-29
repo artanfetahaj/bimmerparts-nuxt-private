@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
-import { ChevronRight, ShoppingBag, Heart, User } from 'lucide-vue-next'
+import { ChevronRight, Heart, User } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
-import { useCart } from '@/stores/cart'
 import { useWishlist } from '@/stores/wishlist'
 import { useCarVariantStore } from '@/stores/car-variant.store'
 import HomeCarVariantSelector from '@/components/HomeCarVariantSelector.vue'
 
-const { totalItems } = useCart()
 const { items: wishlistItems } = useWishlist()
 
 defineProps({
@@ -87,19 +85,6 @@ onUnmounted(() => stopAutoSlide())
 
             <!-- Mobile action icons (Cart, Wishlist, Account) -->
             <div class="mt-6 flex items-center gap-3 lg:hidden">
-              <NuxtLink
-                to="/winkelwagen"
-                class="relative flex items-center justify-center w-11 h-11 rounded-full bg-white/15 border border-white/25 text-white hover:bg-white/25 transition-colors"
-                aria-label="Cart"
-              >
-                <ShoppingBag class="w-5 h-5" />
-                <span
-                  v-if="totalItems > 0"
-                  class="absolute -top-1 -right-1 flex items-center justify-center w-5 h-5 text-[10px] font-bold text-zinc-900 bg-orange-500 rounded-full"
-                >
-                  {{ totalItems > 99 ? '99+' : totalItems }}
-                </span>
-              </NuxtLink>
 
               <NuxtLink
                 to="/wishlist"

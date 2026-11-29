@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onBeforeUnmount, onMounted } from 'vue'
+import { ref, watch, nextTick, onBeforeUnmount, onMounted } from 'vue'
 import { useCart } from '../stores/cart'
 import { useLocale } from '../stores/locale'
 import { useCarVariantStore } from '../stores/car-variant.store'
@@ -15,6 +15,8 @@ import {
   User,
   Menu,
   ChevronDown,
+  Search,
+  X,
 } from 'lucide-vue-next'
 
 const { totalItems } = useCart()
@@ -34,6 +36,17 @@ onMounted(() => {
 onBeforeUnmount(() => headerObserver?.disconnect())
 
 const isMobileMenuOpen = ref(false)
+
+// Mobile: the search field is a second row that only opens when the search icon is tapped
+const mobileSearchOpen = ref(false)
+function toggleMobileSearch() {
+  mobileSearchOpen.value = !mobileSearchOpen.value
+  if (mobileSearchOpen.value) {
+    nextTick(() => navRoot.value?.querySelector<HTMLInputElement>('[data-mobile-search] input')?.focus())
+  }
+}
+const route = useRoute()
+watch(() => route.fullPath, () => { mobileSearchOpen.value = false })
 const showBmwSeriesMenu = ref(false)
 
 // ─── Pre-fetch categories as soon as the nav mounts ──────────────────────────
@@ -73,10 +86,10 @@ function openSearchDialog() { carVariantStore.openDialog() }
 <template>
   <div ref="navRoot" class="sticky top-0 z-50">
   <header class="relative z-50 w-full text-gray-900 bg-white border-b shadow-sm">
-    <div class="flex items-center h-16 gap-6 px-6 mx-auto outer-container md:px-10">
+    <div class="flex items-center h-14 lg:h-16 gap-3 lg:gap-6 px-4 mx-auto outer-container md:px-10">
       <!-- Brand -->
-      <NuxtLink to="/" class="flex items-center min-w-[260px]">
-        <img src="/images/bimmerparts-logo.png" alt="BIMMERParts" class="h-auto w-[270px] object-contain" />
+      <NuxtLink to="/" class="flex items-center min-w-0 lg:min-w-[260px]">
+        <img src="/images/bimmerparts-logo.png" alt="BIMMERParts" class="h-auto w-[160px] lg:w-[270px] object-contain" />
       </NuxtLink>
 
       <!-- Desktop Nav -->
@@ -120,6 +133,30 @@ function openSearchDialog() { carVariantStore.openDialog() }
           <SelectedCarVariant @click="openSearchDialog" />
         </div>
 
+        <!-- Mobile search toggle -->
+        <button
+          type="button"
+          @click.stop="toggleMobileSearch"
+          class="flex items-center justify-center w-10 h-10 text-gray-700 transition-colors border border-gray-300 rounded-full lg:hidden hover:bg-gray-50"
+          :aria-expanded="mobileSearchOpen"
+          :aria-label="mobileSearchOpen ? 'Zoeken sluiten' : 'Zoeken'"
+        >
+          <X v-if="mobileSearchOpen" class="w-5 h-5" />
+          <Search v-else class="w-5 h-5" />
+        </button>
+
+        <!-- Cart -->
+        <NuxtLink
+          to="/winkelwagen"
+          class="relative flex items-center justify-center w-10 h-10 text-gray-600 transition-colors border border-gray-300 rounded-full hover:bg-gray-50"
+          aria-label="Winkelwagen"
+        >
+          <ShoppingBag class="w-5 h-5" />
+          <span v-if="totalItems > 0" class="absolute flex items-center justify-center w-5 h-5 text-xs font-medium text-zinc-900 bg-orange-500 rounded-full -top-1 -right-1">
+            {{ totalItems > 99 ? '99+' : totalItems }}
+          </span>
+        </NuxtLink>
+
         <!-- Mobile menu toggle -->
         <button
           @click.stop="isMobileMenuOpen = true"
@@ -128,18 +165,6 @@ function openSearchDialog() { carVariantStore.openDialog() }
         >
           <Menu class="w-5 h-5" />
         </button>
-
-        <!-- Cart (desktop only) -->
-        <NuxtLink
-          to="/winkelwagen"
-          class="relative items-center justify-center hidden w-10 h-10 text-gray-600 transition-colors border border-gray-300 rounded-full lg:flex hover:bg-gray-50"
-          aria-label="Cart"
-        >
-          <ShoppingBag class="w-5 h-5" />
-          <span v-if="totalItems > 0" class="absolute flex items-center justify-center w-5 h-5 text-xs font-medium text-zinc-900 bg-orange-500 rounded-full -top-1 -right-1">
-            {{ totalItems > 99 ? '99+' : totalItems }}
-          </span>
-        </NuxtLink>
 
         <!-- Wishlist Popover (desktop only) -->
         <div class="hidden lg:block">
@@ -157,8 +182,8 @@ function openSearchDialog() { carVariantStore.openDialog() }
       </div>
     </div>
 
-    <!-- Mobile search bar -->
-    <div class="lg:hidden px-4 pb-3 pt-1">
+    <!-- Mobile search bar (opens from the search icon) -->
+    <div v-if="mobileSearchOpen" data-mobile-search class="lg:hidden px-4 pb-3 pt-1 border-t border-gray-100">
       <SearchBar />
     </div>
 
