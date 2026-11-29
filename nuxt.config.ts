@@ -17,15 +17,10 @@ export default defineNuxtConfig({
   devtools: { enabled: process.env.NODE_ENV !== 'production' },
   //
   routeRules: {
-    // Use `isr` with an explicit expiration: on Vercel, `swr` produced "expiration: false", so the first
-    // response (even a 404 or a markdown variant for bots) was cached until the next deploy.
-    '/': { isr: { expiration: 600 } },
+    // Home, product and model-code pages are rendered per request (plain SSR). ISR (and swr) on Vercel served
+    // a Markdown copy for '/' and the static 404 shell for '/producten' and the model-code pages.
     '/over-ons': { prerender: true },
     '/contact': { prerender: true },
-    '/bmw-model-codes': { isr: { expiration: 3600 } },
-    '/mini-model-codes': { isr: { expiration: 3600 } },
-    '/producten': { isr: { expiration: 3600 } },
-    '/producten/**': { isr: { expiration: 600 } },
     // Private / transactional pages: client-only and kept out of search results.
     // Strictest CSP: no GTM hosts (GTM is intentionally not loaded on these routes).
     '/winkelwagen': { ssr: false, robots: false },
