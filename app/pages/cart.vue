@@ -189,7 +189,7 @@ watch(cartItems, () => { loadBasketRecommendations() }, { immediate: true, deep:
 
           <!-- Order Summary -->
           <div class="lg:col-span-1">
-            <div class="bg-white rounded-lg p-6 sticky top-8">
+            <div class="bg-white rounded-lg p-6 sticky top-[calc(var(--header-h)+1rem)]">
               <div class="mb-6">
                 <div class="relative">
                   <input

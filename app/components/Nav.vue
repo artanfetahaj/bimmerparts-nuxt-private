@@ -20,6 +20,19 @@ import {
 const { totalItems } = useCart()
 const { t } = useLocale()
 
+// Keep --header-h in sync with the sticky header so other sticky elements and anchor links sit below it.
+const navRoot = ref<HTMLElement | null>(null)
+let headerObserver: ResizeObserver | null = null
+onMounted(() => {
+  const el = navRoot.value
+  if (!el || typeof ResizeObserver === 'undefined') return
+  const update = () => document.documentElement.style.setProperty('--header-h', `${el.offsetHeight}px`)
+  update()
+  headerObserver = new ResizeObserver(update)
+  headerObserver.observe(el)
+})
+onBeforeUnmount(() => headerObserver?.disconnect())
+
 const isMobileMenuOpen = ref(false)
 const showBmwSeriesMenu = ref(false)
 
@@ -58,7 +71,7 @@ function openSearchDialog() { carVariantStore.openDialog() }
 </script>
 
 <template>
-  <div>
+  <div ref="navRoot" class="sticky top-0 z-50">
   <header class="relative z-50 w-full text-gray-900 bg-white border-b shadow-sm">
     <div class="flex items-center h-16 gap-6 px-6 mx-auto outer-container md:px-10">
       <!-- Brand -->

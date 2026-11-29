@@ -114,7 +114,7 @@ function yearRange(start?: number, end?: number) {
     </div>
 
     <!-- ── Series nav bar ────────────────────────────────────────────────────── -->
-    <div class="sticky top-0 z-20 bg-white border-b border-gray-200 shadow-sm">
+    <div class="sticky top-[var(--header-h)] z-20 bg-white border-b border-gray-200 shadow-sm">
       <div class="container mx-auto px-6 md:px-10">
         <div class="flex gap-1 overflow-x-auto py-3 scrollbar-hide">
           <button

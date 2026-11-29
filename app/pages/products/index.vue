@@ -400,7 +400,7 @@ onMounted(() => {
       <div v-else class="flex gap-3 lg:gap-8">
 
         <!-- ── Sidebar ── -->
-        <aside class="hidden lg:block w-64 shrink-0 h-fit sticky top-4">
+        <aside class="hidden lg:block w-64 shrink-0 h-fit sticky top-[calc(var(--header-h)+1rem)]">
           <ProductFilterSidebar />
         </aside>
 

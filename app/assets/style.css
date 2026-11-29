@@ -2,7 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* overflow-x: hidden on both html and body makes body a scroll container and breaks position: sticky.
+   clip hides horizontal overflow without creating one. */
 html,
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Height of the sticky site header; Nav.vue keeps it up to date (it is taller on mobile). */
+:root {
+  --header-h: 65px;
+}
+
+html {
+  scroll-padding-top: var(--header-h);
 }
