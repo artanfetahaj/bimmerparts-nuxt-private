@@ -102,8 +102,8 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    geocodeApiUrl: process.env.NUXT_GEOCODE_API_URL || '',
-    geocodeApiKey: process.env.NUXT_GEOCODE_API_KEY || '',
+    geocodeApiUrl: process.env.NUXT_GEOCODE_API_URL || process.env.VITE_GEOCODE_API_URL || '',
+    geocodeApiKey: process.env.NUXT_GEOCODE_API_KEY || process.env.VITE_GEOCODE_API_KEY || '',
     public: {
       apiUrl: API_URL || 'http://127.0.0.1:8000/api',
       // Google Tag Manager container (e.g. GTM-XXXXXXX). Only loaded when set; consent mode gates what fires.

@@ -23,13 +23,16 @@ const formData = ref({
   address2: '',
   houseNumber: '',
   postCode: '',
-  country: '',
+  country: 'Netherlands',
   email: '',
   phone: '',
 })
 
 // ─── Address autocomplete ─────────────────────────────────────────────────────
 const isGeocoding = ref(false)
+// Street, city and country only show when the lookup cannot fill them (or the customer wants to change them)
+const showManualAddress = ref(false)
+const showCompany = ref(false)
 
 async function onAddressLookup() {
   if (!formData.value.postCode || !formData.value.houseNumber) return
@@ -45,9 +48,15 @@ async function onAddressLookup() {
       formData.value.address = result.street
       formData.value.city = result.city
       formData.value.country = result.country
+      validationErrors.value.address = ''
+      validationErrors.value.city = ''
+      validationErrors.value.country = ''
+    } else {
+      showManualAddress.value = true
     }
   } catch (e) {
     console.error('[Checkout] Address lookup failed:', e)
+    showManualAddress.value = true
   } finally {
     isGeocoding.value = false
   }
@@ -137,24 +146,24 @@ const orderError = ref('')
 const requiredFields = ['firstName', 'lastName', 'city', 'address', 'postCode', 'country', 'email', 'phone']
 
 const countries = [
-  { value: 'Netherlands',     label: 'Netherlands' },
-  { value: 'Belgium',         label: 'Belgium' },
-  { value: 'Germany',         label: 'Germany' },
-  { value: 'France',          label: 'France' },
-  { value: 'Luxembourg',      label:  'Luxembourg' },
-  { value: 'United Kingdom',  label:  'United Kingdom' },
-  { value: 'Austria',         label: 'Austria' },
-  { value: 'Switzerland',     label: 'Switzerland' },
-  { value: 'Spain',           label: 'Spain' },
-  { value: 'Italy',           label: 'Italy' },
+  { value: 'Netherlands',     label: 'Nederland' },
+  { value: 'Belgium',         label: 'België' },
+  { value: 'Germany',         label: 'Duitsland' },
+  { value: 'France',          label: 'Frankrijk' },
+  { value: 'Luxembourg',      label:  'Luxemburg' },
+  { value: 'United Kingdom',  label:  'Verenigd Koninkrijk' },
+  { value: 'Austria',         label: 'Oostenrijk' },
+  { value: 'Switzerland',     label: 'Zwitserland' },
+  { value: 'Spain',           label: 'Spanje' },
+  { value: 'Italy',           label: 'Italië' },
   { value: 'Portugal',        label: 'Portugal' },
-  { value: 'Denmark',         label: 'Denmark' },
-  { value: 'Sweden',          label: 'Sweden' },
-  { value: 'Norway',          label: 'Norway' },
+  { value: 'Denmark',         label: 'Denemarken' },
+  { value: 'Sweden',          label: 'Zweden' },
+  { value: 'Norway',          label: 'Noorwegen' },
   { value: 'Finland',         label: 'Finland' },
-  { value: 'Poland',          label: 'Poland' },
-  { value: 'United States',   label: 'United States' },
-  { value: 'Other',           label: '🌍 Other' },
+  { value: 'Poland',          label: 'Polen' },
+  { value: 'United States',   label: 'Verenigde Staten' },
+  { value: 'Other',           label: 'Overig' },
 ]
 
 // Computed values
@@ -206,6 +215,7 @@ const validateForm = () => {
   }
 
   validationErrors.value = errors
+  if (errors.address || errors.city || errors.country) showManualAddress.value = true
   return Object.keys(errors).length === 0
 }
 
@@ -316,7 +326,7 @@ const handleOrderNow = async () => {
         <!-- Left Column: Secure Checkout & Your Cart -->
         <div class="space-y-8">
           <!-- Secure Checkout Form -->
-          <div class="p-6">
+          <div class="py-6 pr-6">
             <h3 class="text-xl font-bold text-gray-900 mb-6">{{ t('checkout.secure') }}</h3>
             
             <form class="space-y-6">
@@ -352,8 +362,8 @@ const handleOrderNow = async () => {
                 </div>
               </div>
 
-              <!-- Row 2: Company -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <!-- Row 2: Company (optional, behind a link) -->
+              <div v-if="showCompany || formData.company" class="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div>
                   <label class="block text-sm font-medium text-gray-500 mb-2">{{ t('checkout.company') }}</label>
                   <input
@@ -363,6 +373,11 @@ const handleOrderNow = async () => {
                     class="w-full text-base text-gray-900 border-0 border-b border-gray-300 pb-2 focus:outline-none focus:border-orange-500 bg-transparent"
                   />
                 </div>
+              </div>
+              <div v-else>
+                <button type="button" class="text-sm text-gray-500 underline decoration-gray-300 underline-offset-4 hover:text-gray-900" @click="showCompany = true">
+                  Bestellen op bedrijfsnaam
+                </button>
               </div>
 
               <!-- Row 3: Postcode | House number | Addition -->
@@ -405,58 +420,72 @@ const handleOrderNow = async () => {
                 </div>
               </div>
 
-              <!-- Row 4: Street (auto-filled) | City (auto-filled) -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div class="relative">
-                  <label class="block text-sm font-medium text-gray-500 mb-2">
-                    {{ t('checkout.address') }} <span class="text-red-500">*</span>
-                  </label>
-                  <input
-                    v-model="formData.address"
-                    @input="validationErrors.address = ''"
-                    type="text"
-                    :placeholder="isGeocoding ? 'Ophalen...' : t('checkout.enterAddress')"
-                    :disabled="isGeocoding"
-                    class="w-full text-base text-gray-900 border-0 border-b border-gray-300 pb-2 focus:outline-none focus:border-orange-500 bg-transparent disabled:opacity-50"
-                    :class="validationErrors.address ? 'border-red-500' : ''"
-                  />
-                  <p v-if="validationErrors.address" class="text-red-500 text-sm mt-1">{{ validationErrors.address }}</p>
-                </div>
-                <div>
-                  <label class="block text-sm font-medium text-gray-500 mb-2">
-                    {{ t('checkout.city') }} <span class="text-red-500">*</span>
-                  </label>
-                  <input
-                    v-model="formData.city"
-                    @input="validationErrors.city = ''"
-                    type="text"
-                    :placeholder="isGeocoding ? 'Ophalen...' : t('checkout.enterCity')"
-                    :disabled="isGeocoding"
-                    class="w-full text-base text-gray-900 border-0 border-b border-gray-300 pb-2 focus:outline-none focus:border-orange-500 bg-transparent disabled:opacity-50"
-                    :class="validationErrors.city ? 'border-red-500' : ''"
-                  />
-                  <p v-if="validationErrors.city" class="text-red-500 text-sm mt-1">{{ validationErrors.city }}</p>
-                </div>
+              <!-- Address summary (filled from postcode + house number) -->
+              <div v-if="!showManualAddress && formData.address && formData.city" class="flex items-baseline justify-between gap-4 border-b border-gray-300 pb-2">
+                <p class="text-base text-gray-900">
+                  {{ formData.address }} {{ formData.houseNumber }}{{ formData.address2 ? ' ' + formData.address2 : '' }}, {{ formData.postCode }} {{ formData.city }}
+                </p>
+                <button type="button" class="shrink-0 text-sm text-gray-500 underline decoration-gray-300 underline-offset-4 hover:text-gray-900" @click="showManualAddress = true">Wijzig</button>
               </div>
+              <p v-else-if="!showManualAddress" class="text-sm text-gray-500">
+                {{ isGeocoding ? 'Adres ophalen...' : 'Straat en plaats vullen we in op basis van postcode en huisnummer.' }}
+                <button type="button" class="underline decoration-gray-300 underline-offset-4 hover:text-gray-900" @click="showManualAddress = true">Adres of land zelf invullen</button>
+              </p>
 
-              <!-- Row 5: Country -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div>
-                  <label class="block text-sm font-medium text-gray-500 mb-2">
-                    {{ t('checkout.country') }} <span class="text-red-500">*</span>
-                  </label>
-                  <select
-                    v-model="formData.country"
-                    @change="validationErrors.country = ''"
-                    class="w-full text-base text-gray-900 border-0 border-b border-gray-300 pb-2 focus:outline-none focus:border-orange-500 bg-transparent appearance-none cursor-pointer"
-                    :class="validationErrors.country ? 'border-red-500' : ''"
-                  >
-                    <option value="" disabled>{{ t('checkout.selectCountry') }}</option>
-                    <option v-for="c in countries" :key="c.value" :value="c.value">{{ c.label }}</option>
-                  </select>
-                  <p v-if="validationErrors.country" class="text-red-500 text-sm mt-1">{{ validationErrors.country }}</p>
+              <template v-if="showManualAddress">
+              <!-- Row 4: Street (auto-filled) | City (auto-filled) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div class="relative">
+                    <label class="block text-sm font-medium text-gray-500 mb-2">
+                      {{ t('checkout.address') }} <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                      v-model="formData.address"
+                      @input="validationErrors.address = ''"
+                      type="text"
+                      :placeholder="isGeocoding ? 'Ophalen...' : t('checkout.enterAddress')"
+                      :disabled="isGeocoding"
+                      class="w-full text-base text-gray-900 border-0 border-b border-gray-300 pb-2 focus:outline-none focus:border-orange-500 bg-transparent disabled:opacity-50"
+                      :class="validationErrors.address ? 'border-red-500' : ''"
+                    />
+                    <p v-if="validationErrors.address" class="text-red-500 text-sm mt-1">{{ validationErrors.address }}</p>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-500 mb-2">
+                      {{ t('checkout.city') }} <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                      v-model="formData.city"
+                      @input="validationErrors.city = ''"
+                      type="text"
+                      :placeholder="isGeocoding ? 'Ophalen...' : t('checkout.enterCity')"
+                      :disabled="isGeocoding"
+                      class="w-full text-base text-gray-900 border-0 border-b border-gray-300 pb-2 focus:outline-none focus:border-orange-500 bg-transparent disabled:opacity-50"
+                      :class="validationErrors.city ? 'border-red-500' : ''"
+                    />
+                    <p v-if="validationErrors.city" class="text-red-500 text-sm mt-1">{{ validationErrors.city }}</p>
+                  </div>
                 </div>
-              </div>
+  
+                <!-- Row 5: Country -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-500 mb-2">
+                      {{ t('checkout.country') }} <span class="text-red-500">*</span>
+                    </label>
+                    <select
+                      v-model="formData.country"
+                      @change="validationErrors.country = ''"
+                      class="w-full text-base text-gray-900 border-0 border-b border-gray-300 pb-2 focus:outline-none focus:border-orange-500 bg-transparent appearance-none cursor-pointer"
+                      :class="validationErrors.country ? 'border-red-500' : ''"
+                    >
+                      <option value="" disabled>{{ t('checkout.selectCountry') }}</option>
+                      <option v-for="c in countries" :key="c.value" :value="c.value">{{ c.label }}</option>
+                    </select>
+                    <p v-if="validationErrors.country" class="text-red-500 text-sm mt-1">{{ validationErrors.country }}</p>
+                  </div>
+                </div>
+              </template>
 
               <!-- Row 5: Email | Phone -->
               <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -493,7 +522,7 @@ const handleOrderNow = async () => {
           </div>
 
           <!-- Your Cart -->
-          <div class="p-6">
+          <div class="py-6 pr-6">
             <h3 class="text-xl font-bold text-gray-900 mb-6">{{ t('checkout.yourCart') }}</h3>
             
             <div class="space-y-4">
