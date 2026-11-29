@@ -44,13 +44,13 @@ const next = () => {
       <!-- Header -->
       <div class="flex items-end justify-between mb-10">
         <div>
-          <p class="text-orange-500 text-sm font-semibold uppercase tracking-widest mb-2">
-            Wat klanten zeggen
-          </p>
           <h2 class="text-white text-3xl font-black leading-tight">
-            Beoordelingen van<br>
-            <span class="text-orange-500">echte BMW-rijders</span>
+            Beoordelingen van echte BMW-rijders
           </h2>
+          <p class="mt-2 text-sm text-white/60">
+            Uitgelicht uit onze reviews op
+            <a href="https://nl.trustpilot.com/review/bimmerparts.nl" target="_blank" rel="noopener noreferrer" class="underline decoration-white/30 underline-offset-4 hover:text-white">Trustpilot</a>.
+          </p>
         </div>
 
         <!-- Prev / Next arrows -->

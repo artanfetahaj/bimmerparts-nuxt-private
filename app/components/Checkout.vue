@@ -579,41 +579,19 @@ const handleOrderNow = async () => {
           <div
             class="rounded-xl overflow-hidden transition-all duration-200"
             :class="installationRequested
-              ? 'border border-orange-300 shadow-[0_4px_20px_rgba(234,88,12,0.12)]'
-              : 'border border-gray-200 shadow-sm'"
+              ? 'border border-orange-500'
+              : 'border border-gray-200'"
           >
             <!-- Top band -->
             <div
               class="px-5 py-5 transition-colors duration-200"
-              :class="installationRequested ? 'bg-gradient-to-br from-orange-50 to-white' : 'bg-gray-50'"
+              :class="installationRequested ? 'bg-white' : 'bg-gray-50'"
             >
-              <!-- Eyebrow -->
-              <div
-                class="inline-flex items-center gap-1.5 text-[10.5px] font-bold tracking-widest uppercase rounded-full px-2.5 py-1 mb-4 border transition-colors duration-200"
-                :class="installationRequested
-                  ? 'text-orange-700 bg-orange-100 border-orange-200'
-                  : 'text-gray-400 bg-transparent border-gray-200'"
-              >
-                <span
-                  class="w-1.5 h-1.5 rounded-full flex-shrink-0 transition-colors duration-200"
-                  :class="installationRequested ? 'bg-orange-500' : 'bg-gray-300'"
-                ></span>
-                Installatieservice
-              </div>
-
-              <!-- Main row: icon + text + toggle -->
+              <!-- Main row: text + toggle -->
               <div class="flex items-start gap-4">
-                <div
-                  class="w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 transition-all duration-200"
-                  :class="installationRequested ? 'bg-orange-500 shadow-md text-zinc-900' : 'bg-gray-200 text-gray-400'"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
-                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-                  </svg>
-                </div>
                 <div class="flex-1 min-w-0">
                   <h3 class="font-bold text-gray-900 text-[17px] leading-tight">Laat het ons installeren</h3>
-                  <p class="text-sm text-gray-500 mt-1 leading-snug">Onze BMW-monteurs monteren je onderdelen vakkundig — geen gedoe.</p>
+                  <p class="text-sm text-gray-500 mt-1 leading-snug">Onze BMW-monteurs monteren je onderdelen vakkundig, zonder gedoe.</p>
                 </div>
                 <!-- Toggle -->
                 <label class="relative inline-block w-12 h-6 flex-shrink-0 mt-0.5 cursor-pointer">
@@ -623,7 +601,7 @@ const handleOrderNow = async () => {
                     :class="installationRequested ? 'bg-orange-500' : 'bg-gray-300'"
                   ></span>
                   <span
-                    class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200"
+                    class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform duration-200"
                     :class="installationRequested ? 'translate-x-6' : 'translate-x-0'"
                   ></span>
                 </label>
@@ -632,7 +610,7 @@ const handleOrderNow = async () => {
 
             <!-- Benefits list -->
             <ul
-              class="px-5 py-4 flex flex-col gap-2.5 transition-all duration-200"
+              class="px-5 py-4 list-disc pl-10 space-y-1.5 marker:text-gray-400 transition-opacity duration-200"
               :class="installationRequested
                 ? 'border-t border-orange-100 bg-white'
                 : 'border-t border-gray-100 bg-white opacity-40'"
@@ -641,11 +619,7 @@ const handleOrderNow = async () => {
                 'Geen verzendkosten voor geïnstalleerde onderdelen',
                 'Vakkundige montage door onze specialisten',
                 'Wij bellen je om een afspraak in te plannen',
-              ]" :key="benefit" class="flex items-start gap-2.5 text-sm text-gray-700">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-                  class="w-3.5 h-3.5 text-orange-500 flex-shrink-0 mt-0.5">
-                  <path d="M20 6 9 17l-5-5"/>
-                </svg>
+              ]" :key="benefit" class="text-sm text-gray-700">
                 {{ benefit }}
               </li>
             </ul>
@@ -654,30 +628,27 @@ const handleOrderNow = async () => {
             <div class="px-5 py-3 bg-gray-50 border-t border-gray-100 flex flex-col gap-2">
               <p
                 class="text-[12.5px] font-semibold"
-                :class="installationRequested ? 'text-orange-700' : 'text-gray-400'"
+                :class="installationRequested ? 'text-gray-900' : 'text-gray-500'"
               >
                 <template v-if="!installationRequested">
-                  Alle producten worden verzonden — geen installatie.
+                  Alle producten worden verzonden, geen installatie.
                 </template>
                 <template v-else-if="itemsBeingInstalled.length === cartItems.length">
-                  ✓ Alle {{ cartItems.length }} producten worden bij ons geïnstalleerd.
+                  Alle {{ cartItems.length }} producten worden bij ons geïnstalleerd.
                 </template>
                 <template v-else-if="itemsBeingInstalled.length === 0">
-                  Geen producten geselecteerd voor installatie — alles wordt verzonden.
+                  Geen producten geselecteerd voor installatie, alles wordt verzonden.
                 </template>
                 <template v-else>
                   {{ itemsBeingInstalled.length }} van {{ cartItems.length }} producten wordt geïnstalleerd, de rest verzonden.
                 </template>
               </p>
               <!-- Assembly fee notice — shown when at least one item will be installed -->
-              <div v-if="itemsBeingInstalled.length > 0" class="rounded-lg border border-orange-200 bg-orange-50 p-3 flex flex-col gap-1.5 mt-1">
-                <p class="text-[12.5px] font-bold text-orange-700 flex gap-1.5 items-center">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 flex-shrink-0">
-                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-                  </svg>
+              <div v-if="itemsBeingInstalled.length > 0" class="rounded-lg border border-gray-300 bg-white p-3 flex flex-col gap-1.5 mt-1">
+                <p class="text-[12.5px] font-bold text-gray-900">
                   Montageservice is betaald en op offerte
                 </p>
-                <ul class="text-xs text-orange-800 space-y-1 pl-0.5">
+                <ul class="text-xs text-gray-700 space-y-1 pl-0.5">
                   <li class="flex gap-1.5 items-start">
                     <span class="font-bold mt-px">1.</span>
                     <span>Je betaalt nu <strong>€20,- reserveringskosten</strong> om de afspraak vast te leggen.</span>
