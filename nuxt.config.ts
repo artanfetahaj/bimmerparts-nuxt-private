@@ -14,13 +14,15 @@ export default defineNuxtConfig({
   devtools: { enabled: process.env.NODE_ENV !== 'production' },
   //
   routeRules: {
-    '/': { swr: 600 },
+    // Use `isr` with an explicit expiration: on Vercel, `swr` produced "expiration: false", so the first
+    // response (even a 404 or a markdown variant for bots) was cached until the next deploy.
+    '/': { isr: { expiration: 600 } },
     '/over-ons': { prerender: true },
     '/contact': { prerender: true },
-    '/bmw-model-codes': { swr: 3600 },
-    '/mini-model-codes': { swr: 3600 },
-    '/producten': { swr: 3600 },
-    '/producten/**': { swr: 600 },
+    '/bmw-model-codes': { isr: { expiration: 3600 } },
+    '/mini-model-codes': { isr: { expiration: 3600 } },
+    '/producten': { isr: { expiration: 3600 } },
+    '/producten/**': { isr: { expiration: 600 } },
     // Private / transactional pages: client-only and kept out of search results.
     // Strictest CSP: no GTM hosts (GTM is intentionally not loaded on these routes).
     '/winkelwagen': { ssr: false, robots: false },
@@ -271,6 +273,16 @@ export default defineNuxtConfig({
     plugins: [
       tailwindcss(),
     ],
+    // app/services/api.ts reads import.meta.env.NUXT_PUBLIC_API_URL. Feed it from API_URL (the variable
+    // set on Vercel), otherwise the client falls back to http://127.0.0.1:8000 and every API call 404s.
+    define: {
+      'import.meta.env.NUXT_PUBLIC_API_URL': JSON.stringify(process.env.NUXT_PUBLIC_API_URL || process.env.API_URL || ''),
+    },
+  },
+  // Never switch a page to Markdown based on the Accept header: the ISR cache would store that variant
+  // and serve it to every visitor. The .md copies and llms.txt keep working.
+  aiReady: {
+    contentNegotiation: 'disabled',
   },
   //
   nitro: {
