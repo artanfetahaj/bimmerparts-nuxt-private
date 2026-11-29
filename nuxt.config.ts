@@ -284,6 +284,15 @@ export default defineNuxtConfig({
   },
   //
   nitro: {
+    // Vercel's function runtime cannot require() ES modules: pinia's CommonJS build did require('vue') and
+    // crashed every SSR route with ERR_REQUIRE_ESM. Bundle them instead of shipping them as node_modules.
+    externals: {
+      inline: [
+        'pinia', '@pinia/nuxt', 'vue', '@vue/server-renderer', '@vue/shared',
+        // Packages that depend on vue and ship a CommonJS entry (Nitro only provides an ESM stub for 'vue').
+        'lucide-vue-next', 'vue-demi', '@floating-ui/vue', '@tanstack/vue-virtual', 'reka-ui', '@vueuse/core', '@vueuse/shared',
+      ],
+    },
     prerender: {
       failOnError: false,
       // Never crawl: following links from /producten prerendered ~900 product pages per build,

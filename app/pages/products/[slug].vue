@@ -9,16 +9,22 @@ import { useWishlist } from '@/stores/wishlist'
 import { useLocale } from '@/stores/locale'
 import authService from '@/services/auth'
 import productService from '@/services/product'
-import DOMPurify from 'isomorphic-dompurify'
+import xss from 'xss'
 
 const DESCRIPTION_ALLOW_TAGS = ['p', 'br', 'ul', 'ol', 'li', 'strong', 'em', 'b', 'i', 'h2', 'h3', 'h4', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'a']
 const DESCRIPTION_ALLOW_ATTR = ['href', 'title', 'target', 'rel']
 
+// Pure-JS filter (no DOM needed), so it behaves the same during SSR on Vercel and in the browser.
+const descriptionFilter = new xss.FilterXSS({
+  whiteList: Object.fromEntries(
+    DESCRIPTION_ALLOW_TAGS.map((tag) => [tag, tag === 'a' ? DESCRIPTION_ALLOW_ATTR : []]),
+  ),
+  stripIgnoreTag: true,
+  stripIgnoreTagBody: ['script', 'style'],
+})
+
 function sanitizeDescription(html: string): string {
-  const clean = DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: DESCRIPTION_ALLOW_TAGS,
-    ALLOWED_ATTR: DESCRIPTION_ALLOW_ATTR,
-  })
+  const clean = descriptionFilter.process(html)
   // Force noopener noreferrer on all links
   return clean.replace(/<a\s/gi, '<a rel="noopener noreferrer" ')
 }
