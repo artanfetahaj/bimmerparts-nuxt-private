@@ -131,6 +131,13 @@
     font-family: var(--font-heading);
     font-weight: 700;
   }
+  /* Tailwind 4 preflight leaves buttons with the default arrow cursor */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
 }
 
 @layer utilities {

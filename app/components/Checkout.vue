@@ -875,13 +875,13 @@ const handleOrderNow = async () => {
 
               <!-- Submit -->
               <button
+                type="button"
                 @click="handleOrderNow"
                 :disabled="isSubmitting"
-                class="w-full flex items-center justify-center p-4 border-2 hover:border-orange-500 rounded-lg transition-colors hover:bg-orange-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="w-full flex items-center justify-center gap-3 rounded-full bg-orange-500 px-6 py-4 text-lg font-bold text-zinc-900 cursor-pointer transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <span class="text-lg font-medium text-orange-500">
-                  {{ isSubmitting ? t('checkout.redirectingToPayment') : t('checkout.orderNow') }}
-                </span>
+                <span>{{ isSubmitting ? t('checkout.redirectingToPayment') : t('checkout.orderNow') }}</span>
+                <span v-if="!isSubmitting" class="font-semibold opacity-80">€{{ orderTotal.toFixed(2).replace('.', ',') }}</span>
               </button>
             </div>
           </div>
