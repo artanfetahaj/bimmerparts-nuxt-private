@@ -2,6 +2,9 @@ import tailwindcss from '@tailwindcss/vite'
 
 // Single source of truth for the backend URL. Vercel/Amplify may provide it under different names.
 const API_URL = process.env.API_URL || process.env.NUXT_PUBLIC_API_URL || process.env.VITE_APP_HOST_API || ''
+// CSP sources must be an origin: a source with a path (".../api", no trailing slash) only matches that exact path
+// and would block every request to /api/public/*.
+const API_ORIGIN = (() => { try { return API_URL ? new URL(API_URL).origin : '' } catch { return '' } })()
 
 // Fail the build if the API URL uses plain HTTP in production
 if (process.env.NODE_ENV === 'production') {
@@ -43,7 +46,7 @@ export default defineNuxtConfig({
             'default-src': ["'self'"],
             'script-src': ["'self'", "'nonce-{{nonce}}'", "'strict-dynamic'"],
             'style-src': ["'self'", "'unsafe-inline'"],
-            'connect-src': ["'self'", API_URL || 'http://localhost:8000'],
+            'connect-src': ["'self'", API_ORIGIN || 'http://localhost:8000'],
             'img-src': ["'self'", 'data:', 'https://bimmerparts-public.s3.eu-central-1.amazonaws.com', 'https://besa-crm.s3.eu-central-1.amazonaws.com'],
             'frame-src': ['https://www.mollie.com'],
             'form-action': ["'self'", 'https://www.mollie.com'],
@@ -63,7 +66,7 @@ export default defineNuxtConfig({
             'default-src': ["'self'"],
             'script-src': ["'self'", "'nonce-{{nonce}}'", "'strict-dynamic'"],
             'style-src': ["'self'", "'unsafe-inline'"],
-            'connect-src': ["'self'", API_URL || 'http://localhost:8000'],
+            'connect-src': ["'self'", API_ORIGIN || 'http://localhost:8000'],
             'img-src': ["'self'", 'data:'],
             'frame-src': ["'none'"],
             'form-action': ["'self'"],
@@ -83,7 +86,7 @@ export default defineNuxtConfig({
             'default-src': ["'self'"],
             'script-src': ["'self'", "'nonce-{{nonce}}'", "'strict-dynamic'"],
             'style-src': ["'self'", "'unsafe-inline'"],
-            'connect-src': ["'self'", API_URL || 'http://localhost:8000'],
+            'connect-src': ["'self'", API_ORIGIN || 'http://localhost:8000'],
             'img-src': ["'self'", 'data:'],
             'frame-src': ["'none'"],
             'form-action': ["'self'"],
@@ -226,7 +229,7 @@ export default defineNuxtConfig({
         'style-src': ["'self'", "'unsafe-inline'"],
         'connect-src': [
           "'self'",
-          API_URL || 'http://localhost:8000',
+          API_ORIGIN || 'http://localhost:8000',
           'https://*.google-analytics.com',
           'https://*.googletagmanager.com',
         ],
