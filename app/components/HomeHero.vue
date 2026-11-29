@@ -4,6 +4,7 @@ import { ChevronRight, ShoppingBag, Heart, User } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { useCart } from '@/stores/cart'
 import { useWishlist } from '@/stores/wishlist'
+import { useCarVariantStore } from '@/stores/car-variant.store'
 import HomeCarVariantSelector from '@/components/HomeCarVariantSelector.vue'
 
 const { totalItems } = useCart()
@@ -31,7 +32,9 @@ const stopAutoSlide  = () => { if (autoSlideInterval) { clearInterval(autoSlideI
 
 const handlePlateSearch  = (plate: string) => { console.log('plate:', plate) }
 const handleVinSearch    = (vin: string)   => { console.log('vin:', vin) }
-const handleSelectModel  = ()              => { console.log('select model') }
+// Same popup as the "Kies jouw BMW" button in the header
+const carVariantStore = useCarVariantStore()
+const handleSelectModel  = ()              => { carVariantStore.openDialog() }
 
 onMounted(() => startAutoSlide())
 onUnmounted(() => stopAutoSlide())
