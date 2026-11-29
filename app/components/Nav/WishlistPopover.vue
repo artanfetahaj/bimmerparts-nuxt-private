@@ -13,7 +13,7 @@ const handleWishlistItemClick = (item: { id: string; slug?: string }) => {
   // Always prefer slug — navigating by UUID would try to match it as a slug and fail
   const identifier = item.slug || item.id
   if (identifier && identifier !== 'undefined' && identifier !== 'null' && identifier !== '') {
-    router.push(`/products/${identifier}`)
+    router.push(`/producten/${identifier}`)
   }
 }
 </script>

@@ -179,7 +179,7 @@ watch(() => cartItems.value.length, (newLength, oldLength) => {
 // Navigation handlers
 const handleHomeClick          = () => router.push('/')
 const handleNavigateToProducts = () => router.push('/producten')
-const handleNavigateToProduct  = (productId: string) => router.push(`/products/${productId}`)
+const handleNavigateToProduct  = (productId: string) => router.push(`/producten/${productId}`)
 const handleNavigateToCart     = () => router.push('/winkelwagen')
 const handleNavigateToAbout    = () => router.push('/over-ons')
 const handleNavigateToContact  = () => router.push('/contact')

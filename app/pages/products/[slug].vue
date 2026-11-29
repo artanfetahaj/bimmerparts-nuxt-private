@@ -715,7 +715,7 @@ useSeoMeta({
           <NuxtLink
             v-for="sp in similarProducts"
             :key="sp.id"
-            :to="sp.slug ? `/products/${sp.slug}` : '#'"
+            :to="sp.slug ? `/producten/${sp.slug}` : '#'"
             class="block"
           >
             <ProductCard :product="sp" />

@@ -120,7 +120,7 @@ watch(cartItems, () => { loadBasketRecommendations() }, { immediate: true, deep:
                   </div>
                   <div class="flex-1 min-w-0">
                     <NuxtLink
-                      :to="item.slug ? `/products/${item.slug}` : `/products`"
+                      :to="item.slug ? `/producten/${item.slug}` : `/producten`"
                       class="text-sm font-medium text-gray-900 hover:text-orange-500 transition-colors line-clamp-2 block"
                     >{{ item.title }}</NuxtLink>
                     <div v-if="item.attributes && Object.keys(item.attributes).length > 0" class="text-xs text-gray-500 mt-0.5 space-y-0.5">
@@ -153,7 +153,7 @@ watch(cartItems, () => { loadBasketRecommendations() }, { immediate: true, deep:
                     </div>
                     <div class="flex-1">
                       <NuxtLink
-                        :to="item.slug ? `/products/${item.slug}` : `/products`"
+                        :to="item.slug ? `/producten/${item.slug}` : `/producten`"
                         class="text-sm font-medium text-gray-900 mb-1 hover:text-orange-500 transition-colors line-clamp-2"
                       >{{ item.title }}</NuxtLink>
                       <div v-if="item.attributes && Object.keys(item.attributes).length > 0" class="text-xs text-gray-500 mt-0.5 space-y-0.5">

@@ -69,7 +69,7 @@ const tabs = computed(() => [
         <NuxtLink
           v-for="p in props.products"
           :key="p.id"
-          :to="p.slug ? `/products/${p.slug}` : '#'"
+          :to="p.slug ? `/producten/${p.slug}` : '#'"
           class="block"
         >
           <ProductCard :product="p" />

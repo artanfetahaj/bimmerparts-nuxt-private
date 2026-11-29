@@ -22,7 +22,7 @@ onMounted(async () => {
 })
 
 const eventuriLink = computed(() =>
-  eventuriId.value ? `/products?brand=${encodeURIComponent(eventuriId.value)}` : '/products?brand=Eventuri'
+  eventuriId.value ? `/producten?brand=${encodeURIComponent(eventuriId.value)}` : '/producten?brand=Eventuri'
 )
 </script>
 

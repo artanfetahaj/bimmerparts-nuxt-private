@@ -23,7 +23,7 @@ const { t } = useLocale()
         :key="item.id"
         class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow"
       >
-        <NuxtLink :to="`/products/${item.slug || item.id}`">
+        <NuxtLink :to="`/producten/${item.slug || item.id}`">
           <img
             :src="item.image || '/images/placeholder-product.svg'"
             :alt="item.title"
@@ -31,7 +31,7 @@ const { t } = useLocale()
           />
         </NuxtLink>
         <div class="p-4">
-          <NuxtLink :to="`/products/${item.slug || item.id}`" class="text-sm font-medium text-gray-900 hover:text-orange-500 line-clamp-2">
+          <NuxtLink :to="`/producten/${item.slug || item.id}`" class="text-sm font-medium text-gray-900 hover:text-orange-500 line-clamp-2">
             {{ item.title }}
           </NuxtLink>
           <div class="flex items-center justify-between mt-3">

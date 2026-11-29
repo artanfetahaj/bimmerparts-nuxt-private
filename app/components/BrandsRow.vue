@@ -86,7 +86,7 @@ onMounted(async () => {
         <NuxtLink
           v-for="brand in resolvedBrands"
           :key="brand.id"
-          :to="brand.href ?? `/products?brand=${encodeURIComponent(brand.id)}`"
+          :to="brand.href ?? `/producten?brand=${encodeURIComponent(brand.id)}`"
           :class="[
             brand.wide ? 'max-w-[400px]' : 'max-w-[300px]',
             brand.name.toLowerCase().includes('eventuri') ? 'pb-6' : '',

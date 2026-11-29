@@ -164,7 +164,7 @@ const formatPrice = (val: any) =>
                   <td class="px-4 py-3 font-medium">
                     <NuxtLink
                       v-if="item.product?.slug"
-                      :to="`/products/${item.product.slug}`"
+                      :to="`/producten/${item.product.slug}`"
                       class="text-gray-900 hover:text-orange-500 transition-colors"
                     >
                       {{ item.product_name }}

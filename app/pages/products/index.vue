@@ -467,7 +467,7 @@ onMounted(() => {
             <NuxtLink
               v-for="product in products"
               :key="product.id"
-              :to="product.slug ? `/products/${product.slug}` : '#'"
+              :to="product.slug ? `/producten/${product.slug}` : '#'"
               class="block"
             >
               <ProductCard :product="product" />

@@ -22,7 +22,7 @@ onMounted(async () => {
 })
 
 const cobraLink = computed(() =>
-  cobraId.value ? `/products?brand=${encodeURIComponent(cobraId.value)}` : '/products?brand=Cobra'
+  cobraId.value ? `/producten?brand=${encodeURIComponent(cobraId.value)}` : '/producten?brand=Cobra'
 )
 </script>
 

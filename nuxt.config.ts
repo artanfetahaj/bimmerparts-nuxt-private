@@ -17,8 +17,19 @@ export default defineNuxtConfig({
   devtools: { enabled: process.env.NODE_ENV !== 'production' },
   //
   routeRules: {
-    // Home, product and model-code pages are rendered per request (plain SSR). ISR (and swr) on Vercel served
-    // a Markdown copy for '/' and the static 404 shell for '/producten' and the model-code pages.
+    // Cached server rendering (ISR): crawlers and visitors get complete HTML from the CDN, the API is only hit
+    // when an entry expires. Expirations are in seconds. Listing pages keep their filter query strings in the
+    // cache key (allowQuery), everything else is ignored so random params cannot fill the cache.
+    '/': { isr: { expiration: 600 } },
+    '/producten': {
+      isr: {
+        expiration: 3600,
+        allowQuery: ['page', 'search', 'main_category', 'product_category', 'subcategory', 'brand', 'car_model', 'car', 'price_min', 'price_max'],
+      },
+    },
+    '/producten/**': { isr: { expiration: 600 } },
+    '/bmw-model-codes': { isr: { expiration: 3600 } },
+    '/mini-model-codes': { isr: { expiration: 3600 } },
     '/over-ons': { prerender: true },
     '/contact': { prerender: true },
     // Private / transactional pages: client-only and kept out of search results.
@@ -276,11 +287,6 @@ export default defineNuxtConfig({
     define: {
       'import.meta.env.NUXT_PUBLIC_API_URL': JSON.stringify(API_URL),
     },
-  },
-  // nuxt-ai-ready (bundled with @nuxtjs/seo) generates Markdown copies and, on Vercel, ended up serving a
-  // Markdown file for '/' and the 404 shell for '/producten'. Disabled until it is needed and tested.
-  aiReady: {
-    enabled: false,
   },
   //
   nitro: {
