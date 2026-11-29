@@ -375,8 +375,8 @@ const handleOrderNow = async () => {
                 </div>
               </div>
               <div v-else>
-                <button type="button" class="text-sm text-gray-500 underline decoration-gray-300 underline-offset-4 hover:text-gray-900" @click="showCompany = true">
-                  Bestellen op bedrijfsnaam
+                <button type="button" class="inline-flex items-center gap-1.5 rounded-full border border-orange-500 bg-orange-50 px-4 py-1.5 text-sm font-semibold text-orange-900 transition-colors hover:bg-orange-100" @click="showCompany = true">
+                  <span aria-hidden="true">+</span> Bestellen op bedrijfsnaam
                 </button>
               </div>
 
@@ -427,10 +427,14 @@ const handleOrderNow = async () => {
                 </p>
                 <button type="button" class="shrink-0 text-sm text-gray-500 underline decoration-gray-300 underline-offset-4 hover:text-gray-900" @click="showManualAddress = true">Wijzig</button>
               </div>
-              <p v-else-if="!showManualAddress" class="text-sm text-gray-500">
-                {{ isGeocoding ? 'Adres ophalen...' : 'Straat en plaats vullen we in op basis van postcode en huisnummer.' }}
-                <button type="button" class="underline decoration-gray-300 underline-offset-4 hover:text-gray-900" @click="showManualAddress = true">Adres of land zelf invullen</button>
-              </p>
+              <div v-else-if="!showManualAddress" class="flex flex-col items-start gap-2">
+                <p class="text-sm text-gray-500">
+                  {{ isGeocoding ? 'Adres ophalen...' : 'Straat en plaats vullen we in op basis van postcode en huisnummer.' }}
+                </p>
+                <button type="button" class="inline-flex items-center gap-1.5 rounded-full border border-orange-500 bg-orange-50 px-4 py-1.5 text-sm font-semibold text-orange-900 transition-colors hover:bg-orange-100" @click="showManualAddress = true">
+                  <span aria-hidden="true">+</span> Adres of land zelf invullen
+                </button>
+              </div>
 
               <template v-if="showManualAddress">
               <!-- Row 4: Street (auto-filled) | City (auto-filled) -->
