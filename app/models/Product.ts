@@ -49,6 +49,11 @@ export class Product extends Model {
   supplier?: ProductSupplier
   image?: ProductImage
 
+  // SEO fields written by the enrichment (the API exposes them)
+  page_title?: string | null
+  meta_description?: string | null
+  ean?: string | null
+
   // Compatibility block (whenLoaded car_variants)
   compatibility?: ProductCompatibility
 }
@@ -133,6 +138,21 @@ export interface ProductImage {
 }
 
 export interface ProductCompatibility {
-  models: Array<{ id: string; name: string }>
-  variants: Array<{ id: string; name: string; full_name: string }>
+  models: Array<{
+    id: string
+    name: string
+    slug?: string | null
+    code?: string | null
+    series?: string | null
+    generation?: string | null
+    start_year?: number | null
+    end_year?: number | null
+  }>
+  variants: Array<{
+    id: string
+    name: string
+    full_name: string
+    fuel_type?: string | null
+    model_id?: string | null
+  }>
 }

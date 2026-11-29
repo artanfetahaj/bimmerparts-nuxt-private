@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const route = useRoute()
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { ImageOff } from 'lucide-vue-next'
 import { useWishlist } from '../stores/wishlist'
 import { useLocale } from '../stores/locale'
@@ -81,6 +81,23 @@ const badges = computed(() => {
 })
 
 const formatPrice = (n: number) => n.toFixed(2).replace('.', ',')
+
+// On a phone the cards are stacked, so each frame takes the shape of its image: nothing is cut off and there are no
+// white bands. From two columns up the cards in a row need the same 3:2 frame; an image close to that shape fills it,
+// any other shape (square, tall, very wide) is shown whole.
+const imageEl = ref<HTMLImageElement | null>(null)
+const imageRatio = ref(1.5)
+const fillsFrame = ref(false)
+const fitImage = () => {
+  const img = imageEl.value
+  if (!img?.naturalWidth || !img.naturalHeight) return
+  const ratio = img.naturalWidth / img.naturalHeight
+  // Limits keep a very tall or very wide image from making an odd card
+  imageRatio.value = Math.min(2.2, Math.max(0.8, ratio))
+  fillsFrame.value = ratio >= 1.3 && ratio <= 1.8
+}
+// The image may already be there before the page is interactive, then no load event follows
+onMounted(fitImage)
 </script>
 
 <template>
@@ -118,14 +135,20 @@ const formatPrice = (n: number) => n.toFixed(2).replace('.', ',')
     </button>
 
     <!-- Image -->
-    <div class="relative overflow-hidden rounded-t-lg bg-gray-50 flex items-center justify-center h-32 sm:h-40 lg:h-48">
+    <div
+      class="relative overflow-hidden rounded-t-lg bg-white flex items-center justify-center w-full shrink-0 aspect-[var(--image-ratio)] sm:aspect-[3/2]"
+      :style="{ '--image-ratio': imageRatio }"
+    >
       <img
         v-if="product.image?.thumbnail || product.image?.url"
+        ref="imageEl"
         :src="product.image.thumbnail ?? product.image.url"
         :alt="product.image?.alt_text || product.name"
         loading="lazy"
         decoding="async"
-        class="w-full h-full object-contain bg-white "
+        class="absolute inset-0 w-full h-full"
+        :class="fillsFrame ? 'object-contain sm:object-cover' : 'object-contain'"
+        @load="fitImage"
       />
       <div v-else class="flex flex-col items-center justify-center gap-2 text-gray-300">
         <ImageOff class="w-10 h-10" />
@@ -153,7 +176,7 @@ const formatPrice = (n: number) => n.toFixed(2).replace('.', ',')
           € {{ formatPrice(originalPrice) }}
         </span>
       </div>
-      <p class="text-[10px] sm:text-xs text-gray-400 mt-0.5">excl. BTW</p>
+      <p class="text-[10px] sm:text-xs text-gray-400 mt-0.5">{{ t('price.taxIncluded') }}</p>
     </div>
   </article>
 </template>

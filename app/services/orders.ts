@@ -35,12 +35,20 @@ export interface CreateOrderPayload {
   payment_method: string
   shipping_method?: string
   installation_requested?: boolean
-  items: { product_id: string; quantity: number; install?: boolean }[]
+  items: { product_id: string; quantity: number; install?: boolean; attributes?: Record<string, string> }[]
 }
 
 export interface CreateOrderResponse {
   order_number: string
   order_access_token: string
+}
+
+export interface PaymentMethodOption {
+  /** Mollie method id */
+  id: string
+  label: string
+  hint?: string | null
+  image?: string | null
 }
 
 export interface InitiatePaymentResponse {
@@ -69,7 +77,14 @@ class OrdersService {
     return res.data?.data || res.data || { order_number: '', order_access_token: '' }
   }
 
-  async initiatePayment(orderNumber: string, orderToken: string, method: string): Promise<InitiatePaymentResponse> {
+  /** The methods enabled for the shop that can pay this amount. */
+  async getPaymentMethods(amount: number): Promise<PaymentMethodOption[]> {
+    const res = await api.get('/payment-methods', { params: { amount: amount.toFixed(2) } })
+    return res.data?.data || []
+  }
+
+  /** Without a method the API uses the one chosen for the order, which is what "pay again" needs. */
+  async initiatePayment(orderNumber: string, orderToken: string, method?: string): Promise<InitiatePaymentResponse> {
     const res = await api.post(
       `/orders/${orderNumber}/payment`,
       { method },
@@ -78,7 +93,7 @@ class OrdersService {
     return res.data?.data || res.data || { checkout_url: '', payment_id: '' }
   }
 
-  async getPaymentStatus(orderNumber: string, orderToken?: string): Promise<{ payment_status: string; order_status: string }> {
+  async getPaymentStatus(orderNumber: string, orderToken?: string): Promise<{ payment_status: string; order_status: string; payment_method?: string }> {
     const headers: Record<string, string> = {}
     if (orderToken) headers['X-Order-Token'] = orderToken
     const res = await api.get(`/orders/${orderNumber}/payment/status`, { headers })

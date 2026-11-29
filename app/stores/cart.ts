@@ -125,7 +125,7 @@ export const useCart = () => {
     })
   }
 
-  const addToCart = async (product: any, quantity: number = 1, attributes?: Record<string, string>, priceAdjustment?: number) => {
+  const addToCart = async (product: any, quantity: number = 1, attributes?: Record<string, string>) => {
     // Extract product_id from product object
     // Product can have either 'id' or 'product_id' field
     const productId = product.product_id || product.id
@@ -136,9 +136,10 @@ export const useCart = () => {
     
     // Optimistic update: add product to cart immediately for instant feedback
     const tempId = `temp-${Date.now()}-${Math.random()}`
-    const existingItemIndex = cartItems.value.findIndex(
-      item => String(item.product_id) === String(productId)
-    )
+    // The same product with other options is a line of its own
+    const sameLine = (item: CartItem) => String(item.product_id) === String(productId)
+      && Object.entries(attributes ?? {}).every(([name, value]) => item.attributes?.[name] === value)
+    const existingItemIndex = cartItems.value.findIndex(sameLine)
     const wasExisting = existingItemIndex >= 0
     
     if (wasExisting) {
@@ -149,10 +150,12 @@ export const useCart = () => {
       cartItems.value.push({
         id: tempId,
         product_id: String(productId),
+        slug: product.slug,
         title: product.title || 'Product',
         price: product.price || 0,
         oldPrice: product.oldPrice || product.price || 0,
         image: product.image || '/images/placeholder.png',
+        attributes: attributes ?? {},
         quantity: quantity,
         max_quantity: product.max_quantity || 999,
       })
@@ -163,7 +166,6 @@ export const useCart = () => {
         product_id: String(productId),
         quantity: quantity,
         ...(attributes && Object.keys(attributes).length > 0 ? { attributes } : {}),
-        ...(priceAdjustment != null && priceAdjustment > 0 ? { price_adjustment: priceAdjustment } : {}),
       })
       
       if (response.data?.success) {
@@ -191,9 +193,7 @@ export const useCart = () => {
     } catch (error: any) {
       // Revert optimistic update on error
       if (wasExisting) {
-        const currentItemIndex = cartItems.value.findIndex(
-          item => String(item.product_id) === String(productId)
-        )
+        const currentItemIndex = cartItems.value.findIndex(sameLine)
         if (currentItemIndex >= 0) {
           cartItems.value[currentItemIndex].quantity -= quantity
           if (cartItems.value[currentItemIndex].quantity <= 0) {

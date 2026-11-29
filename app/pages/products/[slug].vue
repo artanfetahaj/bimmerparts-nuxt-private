@@ -222,6 +222,7 @@ const productCode = computed(() => {
 const deliveryLabel = computed(() => {
   if (!product.value?.delivery_time) return ''
   const map: Record<string, string> = {
+    'in-stock': 'Direct leverbaar',
     '1-2-days': '1-2 dagen',
     '2-5-days': '2-5 dagen',
     '5-10-days': '5-10 dagen',
@@ -305,7 +306,7 @@ const handleBuyNow = () => {
   if (!cartItem.value) return
   const qty = Math.max(1, quantity.value)
   quantity.value = qty
-  addToCart(cartItem.value, qty, cartItem.value.attributes, cartItem.value.price_adjustment)
+  addToCart(cartItem.value, qty, cartItem.value.attributes)
   router.push('/winkelwagen')
 }
 
@@ -354,6 +355,9 @@ const onProductLoaded = (p: Record<string, any> | null) => {
 }
 watch(product, onProductLoaded)
 
+// Absolute URLs in structured data (Google ignores relative offer URLs)
+const siteOrigin = (useSiteConfig().url || useRequestURL().origin).replace(/\/$/, '')
+
 useSchemaOrg([
   defineBreadcrumb({
     itemListElement: [
@@ -368,26 +372,87 @@ useSchemaOrg([
     image: () => productImages.value,
     sku: () => product.value?.product_number || product.value?.sku,
     mpn: () => (product.value?.is_oem ? product.value?.sku : undefined),
+    gtin: () => product.value?.ean || undefined,
     brand: () => (brandName.value ? { '@type': 'Brand', name: brandName.value } : undefined),
     offers: () => ({
       price: basePrice.value.toFixed(2),
       priceCurrency: 'EUR',
-      availability: stockCount.value > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      url: `/producten/${route.params.slug}`,
+      // The API sends no stock figure while stock keeping is off: then nothing is claimed
+      availability: typeof product.value?.stock !== 'number' ? undefined
+        : stockCount.value > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      url: `${siteOrigin}/producten/${route.params.slug}`,
     }),
   }),
 ])
 
+// The enrichment writes page_title and meta_description (no stock or delivery claims in them).
+// Fall back to the product name and the start of the description for products that have none.
+const seoTitle = computed(() =>
+  product.value?.page_title || (product.value ? `${product.value.name} | BimmerParts` : 'Product | BimmerParts'),
+)
+const seoDescription = computed(() =>
+  product.value?.meta_description
+  || (product.value?.short_description || product.value?.description || '').toString().replace(/<[^>]*>/g, '').slice(0, 160)
+  || 'BMW & MINI onderdelen bij BimmerParts.',
+)
+
+// Mobile add-to-cart bar: visible while the main button is out of view, hidden again at the footer
+const buyButtonEl = ref<HTMLButtonElement | null>(null)
+const buyButtonVisible = ref(true)
+const footerVisible = ref(false)
+const showStickyBar = computed(() => !buyButtonVisible.value && !footerVisible.value)
+let buyObserver: IntersectionObserver | null = null
+let footerObserver: IntersectionObserver | null = null
+watch(buyButtonEl, (el) => {
+  buyObserver?.disconnect()
+  if (!el || typeof IntersectionObserver === 'undefined') return
+  buyObserver = new IntersectionObserver(([entry]) => { buyButtonVisible.value = entry.isIntersecting })
+  buyObserver.observe(el)
+})
+onMounted(() => {
+  const footer = document.querySelector('footer')
+  if (!footer || typeof IntersectionObserver === 'undefined') return
+  footerObserver = new IntersectionObserver(([entry]) => { footerVisible.value = entry.isIntersecting })
+  footerObserver.observe(footer)
+})
+onBeforeUnmount(() => { buyObserver?.disconnect(); footerObserver?.disconnect() })
+
 useSeoMeta({
-  title: () => product.value ? `${product.value.name} | BimmerParts` : 'Product | BimmerParts',
-  description: () => (product.value?.short_description || product.value?.description || '').toString().replace(/<[^>]*>/g, '').slice(0, 160) || 'BMW & MINI onderdelen bij BimmerParts.',
-  ogTitle: () => product.value?.name,
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
   ogImage: () => productImages.value?.[0],
 })
 </script>
 
 <template>
   <div class="min-h-screen bg-white">
+
+    <!-- Mobile: add-to-cart bar once the main button is out of view -->
+    <ClientOnly>
+      <Teleport to="body">
+        <div
+          v-if="product && showStickyBar"
+          class="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] lg:hidden"
+        >
+          <div class="flex items-center gap-3">
+            <div class="min-w-0">
+              <p class="truncate text-xs text-gray-500">{{ product.name }}</p>
+              <p class="text-lg font-bold leading-tight text-gray-900">&euro;{{ formatPrice(price) }}</p>
+            </div>
+            <button
+              type="button"
+              class="ml-auto shrink-0 cursor-pointer rounded-full bg-orange-500 px-6 py-3 font-semibold text-zinc-900 transition-colors hover:bg-orange-600"
+              @click="buyButtonEl?.click()"
+            >
+              {{ t('productDetail.addToCart') }}
+            </button>
+          </div>
+        </div>
+      </Teleport>
+    </ClientOnly>
+
 
     <!-- ── Loading Skeleton ── -->
     <div v-if="isLoading" class="container mx-auto px-3 sm:px-6 py-8">
@@ -544,6 +609,9 @@ useSeoMeta({
               </p>
             </div>
 
+            <!-- Fitment for the car chosen in the header -->
+            <ProductFitment mode="status" :compatibility="product.compatibility" />
+
             <!-- Product Attributes -->
             <div v-if="attributes.length > 0" class="space-y-4">
               <div v-for="attr in attributes" :key="attr.name" class="space-y-1">
@@ -557,7 +625,7 @@ useSeoMeta({
                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                 >
                   <option v-for="val in attr.values" :key="val.label" :value="val.label">
-                    {{ val.price_adjustment > 0 ? `${val.label} (+€${val.price_adjustment.toFixed(2)})` : val.label }}
+                    {{ val.price_adjustment > 0 ? `${val.label} (+€${val.price_adjustment.toFixed(2).replace('.', ',')})` : val.label }}
                   </option>
                 </select>
               </div>
@@ -593,6 +661,7 @@ useSeoMeta({
             <!-- Action Buttons -->
             <div class="flex flex-wrap gap-2 sm:gap-4">
               <button
+                ref="buyButtonEl"
                 @click="handleBuyNow"
                 class="flex-1 min-w-0 bg-orange-500 text-zinc-900 py-2 px-3 sm:px-4 rounded-lg text-sm font-medium hover:bg-orange-600 transition-colors flex items-center justify-center space-x-1.5"
               >
@@ -616,6 +685,8 @@ useSeoMeta({
           </div>
         </div>
       </div>
+
+      <ProductFitment mode="list" :compatibility="product.compatibility" class="mb-10" />
 
       <!-- ════════════════════════════════════════════════════════════════════════
            Product Tabs
@@ -773,6 +844,8 @@ useSeoMeta({
       </div>
     </Teleport>
 
+    <!-- Keeps the last content clear of the fixed mobile bar -->
+    <div v-if="showStickyBar" class="h-20 lg:hidden" aria-hidden="true"></div>
   </div>
 </template>
 

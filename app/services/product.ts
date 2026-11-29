@@ -35,7 +35,10 @@ export interface Product {
     id: number
     name: string
   }
-  compatibility?: string
+  compatibility?: import('@/models/Product').ProductCompatibility | null
+  page_title?: string | null
+  meta_description?: string | null
+  ean?: string | null
   weight?: number
   dimensions?: any
   in_stock?: boolean
@@ -343,7 +346,7 @@ class ProductService {
       stockCountRaw !== undefined ? Math.max(0, Math.floor(stockCountRaw)) : undefined
     const finalStockCount = normalizedStockCount ?? 0
     const isLowStock = finalStockCount > 0 && finalStockCount < 10
-    const isOutOfStock = finalStockCount === 0
+    const isOutOfStock = normalizedStockCount === 0
 
     let badge: string | undefined
     if (safeFinalDiscount) {

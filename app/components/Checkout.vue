@@ -5,13 +5,16 @@ import { useCart } from '../stores/cart'
 import { useLocale } from '../stores/locale'
 import SiteFooter from './SiteFooter.vue'
 import ordersService from '../services/orders'
+import type { CreateOrderPayload, PaymentMethodOption } from '../services/orders'
 import authService from '../services/auth'
 import { autocompleteAddress } from '../services/geocode'
 
 const router = useRouter()
 
-const { cartItems, totalPrice, clearCart, removeFromCart, updateQuantity } = useCart()
+const { cartItems, totalPrice, removeFromCart, updateQuantity } = useCart()
 const { t } = useLocale()
+
+const productLink = (item: { slug?: string }) => (item.slug ? `/producten/${item.slug}` : '/producten')
 
 // Form data
 const formData = ref({
@@ -94,7 +97,7 @@ onMounted(() => {
 
 // Shipping and payment methods
 const selectedShippingMethod = ref<'store' | 'post'>('post')
-const selectedPaymentMethod = ref<'bank' | 'card' | 'bancontact'>('bank')
+const selectedPaymentMethod = ref('ideal')
 const acceptTerms = ref(false)
 // Off by default: a paid extra (EUR 20 reservation fee) must be chosen explicitly, never pre-selected.
 const installationRequested = ref(false)
@@ -173,8 +176,44 @@ const deliveryFee = computed(() => {
   if (selectedShippingMethod.value !== 'post') return 0
   return 10
 })
-const btwAmount = computed(() => subtotal.value * 0.21)
-const orderTotal = computed(() => subtotal.value + btwAmount.value + deliveryFee.value + reservationFee.value)
+// Prices include VAT: this is the part of the item prices that is VAT, it is not added to the total
+const btwAmount = computed(() => subtotal.value - subtotal.value / 1.21)
+const orderTotal = computed(() => subtotal.value + deliveryFee.value + reservationFee.value)
+
+// Which methods can be offered depends on what is enabled at Mollie and on the amount. If that list cannot be
+// fetched, the checkout offers the basic methods so ordering keeps working.
+// Official logo as Mollie serves it
+const IDEAL_WERO_LOGO = 'https://www.mollie.com/external/icons/payment-methods/ideal.svg'
+const FALLBACK_METHODS: PaymentMethodOption[] = [
+  { id: 'ideal', label: 'iDEAL | Wero', image: IDEAL_WERO_LOGO },
+  { id: 'bancontact', label: 'Bancontact' },
+  { id: 'creditcard', label: 'Creditcard / debitcard' },
+]
+const paymentMethods = ref<PaymentMethodOption[]>(FALLBACK_METHODS)
+
+// Apple Pay only works on Apple devices that have it set up; asking throws on an insecure page
+const canUseApplePay = () => {
+  try {
+    return !!(window as any).ApplePaySession?.canMakePayments()
+  } catch {
+    return false
+  }
+}
+
+watch(orderTotal, async (total) => {
+  if (total <= 0) return
+  try {
+    const methods = (await ordersService.getPaymentMethods(total))
+      .filter(method => method.id !== 'applepay' || canUseApplePay())
+    if (total !== orderTotal.value) return // a newer amount is already being asked
+    paymentMethods.value = methods.length > 0 ? methods : FALLBACK_METHODS
+  } catch {
+    paymentMethods.value = FALLBACK_METHODS
+  }
+  if (!paymentMethods.value.some(method => method.id === selectedPaymentMethod.value)) {
+    selectedPaymentMethod.value = paymentMethods.value[0]!.id
+  }
+}, { immediate: true })
 
 // Watch for empty cart and redirect to products
 // Guard: don't redirect when we just completed an order
@@ -187,14 +226,10 @@ watch(() => cartItems.value.length, (newLength, oldLength) => {
 })
 
 // Navigation handlers
-const handleHomeClick          = () => router.push('/')
 const handleNavigateToProducts = () => router.push('/producten')
 const handleNavigateToProduct  = (productId: string) => router.push(`/producten/${productId}`)
-const handleNavigateToCart     = () => router.push('/winkelwagen')
 const handleNavigateToAbout    = () => router.push('/over-ons')
 const handleNavigateToContact  = () => router.push('/contact')
-const handleNavigateToTerms    = () => router.push('/terms')
-const handleNavigateToPrivacy  = () => router.push('/privacy')
 const handleNavigateToWishlist = () => router.push('/wishlist')
 const handleNavigateToAccount  = () => router.push('/account')
 
@@ -231,9 +266,11 @@ const handleOrderNow = async () => {
   orderError.value = ''
   isSubmitting.value = true
 
-  const itemsPayload: { product_id: string; quantity: number; install?: boolean }[] = cartItems.value.map(ci => ({
+  // The chosen options go along; the API prices them from the product
+  const itemsPayload: CreateOrderPayload['items'] = cartItems.value.map(ci => ({
     product_id: ci.product_id,
     quantity: ci.quantity,
+    ...(ci.attributes && Object.keys(ci.attributes).length > 0 ? { attributes: ci.attributes } : {}),
     ...(installationRequested.value ? { install: itemInstallMap.value[ci.id] !== false } : {}),
   }))
 
@@ -242,12 +279,6 @@ const handleOrderNow = async () => {
     : formData.value.email
 
   const addressStr = `${formData.value.address} ${formData.value.houseNumber}, ${formData.value.postCode} ${formData.value.city}, ${formData.value.country}`
-
-  const mollieMethodMap: Record<'bank' | 'card' | 'bancontact', string> = {
-    bank: 'ideal',
-    card: 'creditcard',
-    bancontact: 'bancontact',
-  }
 
   try {
     const result = await ordersService.createOrder({
@@ -262,7 +293,7 @@ const handleOrderNow = async () => {
       address_postcode: formData.value.postCode,
       address_city: formData.value.city,
       address_country_code: formData.value.country,
-      payment_method: mollieMethodMap[selectedPaymentMethod.value],
+      payment_method: selectedPaymentMethod.value,
       shipping_method: selectedShippingMethod.value,
       installation_requested: installationRequested.value,
       items: itemsPayload,
@@ -275,7 +306,7 @@ const handleOrderNow = async () => {
     const payment = await ordersService.initiatePayment(
       result.order_number,
       result.order_access_token,
-      mollieMethodMap[selectedPaymentMethod.value],
+      selectedPaymentMethod.value,
     )
 
     if (!payment.checkout_url) {
@@ -284,8 +315,8 @@ const handleOrderNow = async () => {
       return
     }
 
+    // The cart is cleared by the return page once the payment succeeded, so a failed payment keeps it
     isOrderComplete.value = true
-    clearCart()
     window.location.href = payment.checkout_url
   } catch (e: any) {
     const data = e?.response?.data || e
@@ -305,16 +336,16 @@ const handleOrderNow = async () => {
   <div class="min-h-screen bg-gray-50">
     <!-- Main Content -->
     <div class="container mx-auto px-4 md:px-6 py-8">
-      <!-- Breadcrumb -->
-      <nav class="mb-6">
-        <ol class="flex items-center space-x-2 text-sm text-gray-600">
-          <li><button @click="handleHomeClick" class="hover:text-orange-500 cursor-pointer">{{ t('common.home') }}</button></li>
-          <li class="text-gray-400">/</li>
-          <li><button @click="handleNavigateToCart" class="hover:text-orange-500 cursor-pointer">{{ t('cart.title') }}</button></li>
-          <li class="text-gray-400">/</li>
-          <li class="text-gray-900">{{ t('checkout.title') }}</li>
-        </ol>
-      </nav>
+      <!-- The page has no menu, so this is the way back -->
+      <NuxtLink
+        to="/winkelwagen"
+        class="mb-6 inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:border-orange-500 hover:text-orange-500 transition-colors"
+      >
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        {{ t('checkout.backToCart') }}
+      </NuxtLink>
 
       <!-- Page Title -->
       <div class="mb-8">
@@ -546,13 +577,17 @@ const handleOrderNow = async () => {
                 </button>
                 
                 <!-- Product Image -->
-                <div class="w-20 h-20 bg-white border border-gray-200 rounded-lg overflow-hidden flex-shrink-0">
+                <!-- Product links open in a new tab, so the filled in form is kept -->
+                <NuxtLink :to="productLink(item)" target="_blank" tabindex="-1" aria-hidden="true" class="block w-20 h-20 bg-white border border-gray-200 rounded-lg overflow-hidden flex-shrink-0">
                   <img :src="item.image" :alt="item.title" class="w-full h-full object-contain p-2" />
-                </div>
+                </NuxtLink>
 
                 <!-- All product info stacked, like the HTML example -->
                 <div class="flex-1 min-w-0 pr-6">
-                  <h4 class="text-sm font-bold text-gray-900 leading-snug">{{ item.title }}</h4>
+                  <h4 class="text-sm font-bold text-gray-900 leading-snug">
+                    <NuxtLink :to="productLink(item)" target="_blank" class="hover:text-orange-500 transition-colors">{{ item.title }}</NuxtLink>
+                  </h4>
+                  <p v-for="(value, name) in item.attributes || {}" :key="name" class="text-xs text-gray-500 mt-0.5">{{ name }}: {{ value }}</p>
                   <div class="text-sm font-bold text-gray-900 mt-1.5">€ {{ item.price.toFixed(2).replace('.', ',') }}</div>
                   <div v-if="item.oldPrice < item.price" class="text-sm text-gray-400 line-through">€ {{ item.oldPrice.toFixed(2).replace('.', ',') }}</div>
 
@@ -820,36 +855,32 @@ const handleOrderNow = async () => {
               <div class="mb-6">
                 <h4 class="text-sm font-medium text-gray-700 mb-3">{{ t('checkout.paymentMethod') }}</h4>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <button @click="selectedPaymentMethod = 'bank'" type="button"
+                  <button
+                    v-for="method in paymentMethods"
+                    :key="method.id"
+                    type="button"
+                    :aria-pressed="selectedPaymentMethod === method.id"
+                    @click="selectedPaymentMethod = method.id"
                     class="flex items-center justify-center space-x-3 p-4 border-2 rounded-lg transition-colors"
-                    :class="selectedPaymentMethod === 'bank' ? 'border-orange-500 bg-orange-50' : 'border-gray-200 hover:border-gray-300'">
-                    <img src="/images/ideal.png" alt="iDEAL" class="h-10 w-10 object-contain" />
-                    <span class="text-sm font-medium">iDEAL</span>
-                  </button>
-                  <button @click="selectedPaymentMethod = 'card'" type="button"
-                    class="flex items-center justify-center space-x-3 p-4 border-2 rounded-lg transition-colors"
-                    :class="selectedPaymentMethod === 'card' ? 'border-orange-500 bg-orange-50' : 'border-gray-200 hover:border-gray-300'">
-                    <div class="flex items-center gap-1">
+                    :class="selectedPaymentMethod === method.id ? 'border-orange-500 bg-orange-50' : 'border-gray-200 hover:border-gray-300'">
+                    <span v-if="method.id === 'creditcard'" class="flex items-center gap-1 shrink-0">
                       <img src="/images/mastercard.png" alt="Mastercard" class="h-7 w-auto" />
                       <img src="/images/visa.png" alt="Visa" class="h-5 w-auto" />
-                    </div>
-                    <span class="text-sm font-medium">{{ t('checkout.payment.card') }}</span>
-                  </button>
-                  <button @click="selectedPaymentMethod = 'bancontact'" type="button"
-                    class="flex items-center justify-center space-x-3 p-4 border-2 rounded-lg transition-colors"
-                    :class="selectedPaymentMethod === 'bancontact' ? 'border-orange-500 bg-orange-50' : 'border-gray-200 hover:border-gray-300'">
-                    <div class="flex items-center justify-center w-10 h-10 rounded-md bg-[#005498]">
+                    </span>
+                    <span v-else-if="method.id === 'bancontact'" class="flex items-center justify-center w-10 h-10 rounded-md bg-[#005498]">
                       <span class="text-[10px] font-bold text-white leading-none text-center">Bancon<br>tact</span>
-                    </div>
-                    <span class="text-sm font-medium">Bancontact</span>
+                    </span>
+                    <img v-else-if="method.image" :src="method.image" alt="" class="h-8 w-auto" />
+                    <span class="text-left">
+                      <span class="block text-sm font-medium">{{ method.label }}</span>
+                      <span v-if="method.hint" class="block text-xs text-gray-500">{{ method.hint }}</span>
+                    </span>
                   </button>
                 </div>
               </div>
 
               <!-- Fine print & terms -->
               <div class="mb-6">
-                <p class="text-sm text-gray-600 mb-4">{{ t('checkout.accountCreated') }}</p>
-
                 <label class="flex items-start space-x-3 cursor-pointer">
                   <input
                     v-model="acceptTerms"
@@ -859,9 +890,9 @@ const handleOrderNow = async () => {
                   />
                   <span class="text-sm text-gray-600">
                     <span>{{ t('checkout.acceptTermsText') || 'I accept the' }}</span>
-                    <a href="#" @click.prevent="handleNavigateToTerms" class="text-orange-500 hover:underline cursor-pointer font-medium ml-1">{{ t('checkout.terms') || 'Terms and Conditions' }}</a>
+                    <NuxtLink to="/terms" target="_blank" class="text-orange-500 hover:underline cursor-pointer font-medium ml-1" @click.stop>{{ t('checkout.terms') || 'Terms and Conditions' }}</NuxtLink>
                     <span class="ml-1 mr-1">{{ t('auth.and') || 'and' }}</span>
-                    <a href="#" @click.prevent="handleNavigateToPrivacy" class="text-orange-500 hover:underline cursor-pointer font-medium">{{ t('checkout.privacy') || 'Privacy Policy' }}</a>
+                    <NuxtLink to="/privacy" target="_blank" class="text-orange-500 hover:underline cursor-pointer font-medium" @click.stop>{{ t('checkout.privacy') || 'Privacy Policy' }}</NuxtLink>
                     <span class="text-red-500 ml-1">*</span>
                   </span>
                 </label>

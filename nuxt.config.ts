@@ -47,7 +47,7 @@ export default defineNuxtConfig({
             'script-src': ["'self'", "'nonce-{{nonce}}'", "'strict-dynamic'"],
             'style-src': ["'self'", "'unsafe-inline'"],
             'connect-src': ["'self'", API_ORIGIN || 'http://localhost:8000'],
-            'img-src': ["'self'", 'data:', 'https://bimmerparts-public.s3.eu-central-1.amazonaws.com', 'https://besa-crm.s3.eu-central-1.amazonaws.com'],
+            'img-src': ["'self'", 'data:', 'https://bimmerparts-public.s3.eu-central-1.amazonaws.com', 'https://besa-crm.s3.eu-central-1.amazonaws.com', 'https://www.mollie.com'],
             'frame-src': ['https://www.mollie.com'],
             'form-action': ["'self'", 'https://www.mollie.com'],
             'frame-ancestors': ["'none'"],
@@ -242,6 +242,7 @@ export default defineNuxtConfig({
           'https://besa-crm.s3.eu-central-1.amazonaws.com',
           'https://www.google-analytics.com',
           'https://www.googletagmanager.com',
+          'https://www.mollie.com', // payment method logos in the checkout
         ],
         'frame-src': ['https://www.googletagmanager.com'],
         'form-action': ["'self'", 'https://www.mollie.com'],

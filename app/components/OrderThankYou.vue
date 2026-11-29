@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useLocale } from '../stores/locale'
 import { useCart } from '../stores/cart'
 import ordersService from '../services/orders'
@@ -16,7 +16,7 @@ const emit = defineEmits<{
 const { t } = useLocale()
 const { clearCart } = useCart()
 
-const paymentStatus       = ref<'pending' | 'paid' | 'failed' | 'processing' | 'checking'>('checking')
+const paymentStatus       = ref<'pending' | 'paid' | 'failed' | 'processing' | 'checking' | 'transfer'>('checking')
 const resolvedOrderNumber = ref<string | undefined>(props.orderNumber)
 
 let pollTimer: ReturnType<typeof setTimeout> | null = null
@@ -46,7 +46,12 @@ async function pollPaymentStatus(orderNumber: string, token: string | null, star
       clearCart()
       if (token) clearOrderToken(orderNumber)
     } else if (status === 'failed' || status === 'canceled') {
+      // The token is kept: "pay again" needs it
       paymentStatus.value = 'failed'
+    } else if (result.payment_method === 'banktransfer') {
+      // A bank transfer stays open for days: the order is in, the money follows
+      paymentStatus.value = 'transfer'
+      clearCart()
       if (token) clearOrderToken(orderNumber)
     } else {
       // Still open/pending — backoff: 1s, 2s, 3s, then 4s intervals
@@ -69,6 +74,7 @@ onMounted(async () => {
 
   resolvedOrderNumber.value = orderNumber
   const token = getOrderToken(orderNumber)
+  retryToken.value = token
   await pollPaymentStatus(orderNumber, token, Date.now(), 0)
 })
 
@@ -77,6 +83,36 @@ onUnmounted(() => {
 })
 
 const handleBackHome = () => emit('navigateToHome')
+
+// Pay again for the same order. The token only exists in the browser that placed the order.
+const retryToken = ref<string | null>(null)
+const isRetrying = ref(false)
+const retryFailed = ref(false)
+
+const handleRetry = async () => {
+  const orderNumber = resolvedOrderNumber.value
+  if (!orderNumber || !retryToken.value) return
+
+  isRetrying.value = true
+  retryFailed.value = false
+  try {
+    const payment = await ordersService.initiatePayment(orderNumber, retryToken.value)
+    if (!payment.checkout_url) throw new Error('No checkout URL')
+    window.location.href = payment.checkout_url
+  } catch {
+    retryFailed.value = true
+    isRetrying.value = false
+  }
+}
+
+const pageTitle = computed(() => {
+  if (paymentStatus.value === 'paid' || paymentStatus.value === 'pending') return t('thankyou.order.title')
+  if (paymentStatus.value === 'failed') return t('thankyou.failed.title')
+  if (paymentStatus.value === 'transfer') return t('thankyou.transfer.title')
+  if (paymentStatus.value === 'processing') return t('thankyou.processing.title')
+  return t('thankyou.verifying')
+})
+useHead({ title: () => `${pageTitle.value} | BimmerParts` })
 
 const dhlTrackingUrl = (code: string) =>
   `https://www.dhl.com/nl-nl/home/traceren.html?tracking-id=${code}`
@@ -127,6 +163,20 @@ const dhlTrackingUrl = (code: string) =>
         </div>
       </template>
 
+      <!-- Bank transfer: waiting for the money -->
+      <template v-else-if="paymentStatus === 'transfer'">
+        <div class="w-16 h-16 rounded-full bg-orange-100 flex items-center justify-center mb-6">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8 text-orange-500">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <h1 class="text-3xl font-bold text-gray-900 mb-3">{{ t('thankyou.transfer.title') }}</h1>
+        <p class="text-gray-600 max-w-xl mb-8">{{ t('thankyou.transfer.message') }}</p>
+        <div v-if="resolvedOrderNumber" class="mb-4 text-sm text-gray-500">
+          {{ t('thankyou.orderNumber') }}: <span class="font-semibold text-gray-800">{{ resolvedOrderNumber }}</span>
+        </div>
+      </template>
+
       <!-- Failed -->
       <template v-else-if="paymentStatus === 'failed'">
         <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mb-6">
@@ -163,14 +213,37 @@ const dhlTrackingUrl = (code: string) =>
           </svg>
         </div>
         <h1 class="text-3xl font-bold text-gray-900 mb-3">{{ t('thankyou.processing.title') || 'Betaling wordt verwerkt' }}</h1>
-        <p class="text-gray-600 max-w-xl mb-8">{{ t('thankyou.processing.message') || 'Uw betaling wordt nog verwerkt. U ontvangt een bevestiging per e-mail.' }}</p>
+        <p class="text-gray-600 max-w-xl mb-8">{{ t('thankyou.processing.message') || 'Je betaling wordt nog verwerkt. Je ontvangt een bevestiging per e-mail.' }}</p>
         <div v-if="resolvedOrderNumber" class="mb-4 text-sm text-gray-500">
           {{ t('thankyou.orderNumber') }}: <span class="font-semibold text-gray-800">{{ resolvedOrderNumber }}</span>
         </div>
       </template>
 
-      <div class="flex items-center gap-3 mt-4">
-        <button @click="handleBackHome" class="px-5 py-3 rounded-lg bg-orange-500 text-zinc-900 font-medium hover:bg-orange-600">
+      <p v-if="paymentStatus === 'failed' && retryFailed" role="alert" class="text-sm text-red-600 mb-2">
+        {{ t('thankyou.failed.retryError') }}
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+        <template v-if="paymentStatus === 'failed'">
+          <button
+            v-if="retryToken"
+            type="button"
+            :disabled="isRetrying"
+            @click="handleRetry"
+            class="px-5 py-3 rounded-lg bg-orange-500 text-zinc-900 font-medium hover:bg-orange-600 disabled:opacity-60 cursor-pointer"
+          >
+            {{ t('thankyou.failed.retry') }}
+          </button>
+          <NuxtLink to="/winkelwagen" class="px-5 py-3 rounded-lg border border-gray-300 text-gray-800 font-medium hover:bg-gray-100">
+            {{ t('thankyou.failed.cart') }}
+          </NuxtLink>
+        </template>
+        <button
+          type="button"
+          @click="handleBackHome"
+          class="px-5 py-3 rounded-lg font-medium cursor-pointer"
+          :class="paymentStatus === 'failed' ? 'text-gray-600 hover:text-gray-900' : 'bg-orange-500 text-zinc-900 hover:bg-orange-600'"
+        >
           {{ t('thankyou.backHome') }}
         </button>
       </div>

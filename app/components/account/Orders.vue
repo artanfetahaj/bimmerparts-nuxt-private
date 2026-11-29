@@ -170,6 +170,7 @@ const formatPrice = (val: any) =>
                       {{ item.product_name }}
                     </NuxtLink>
                     <span v-else class="text-gray-900">{{ item.product_name }}</span>
+                    <span v-for="(value, name) in item.selected_options || {}" :key="name" class="block text-xs text-gray-500">{{ name }}: {{ value }}</span>
                   </td>
                   <td class="px-4 py-3 text-gray-500 hidden sm:table-cell">{{ item.product_sku }}</td>
                   <td class="px-4 py-3 text-center text-gray-700">{{ item.quantity }}</td>
@@ -187,7 +188,7 @@ const formatPrice = (val: any) =>
           <!-- Totals -->
           <div class="text-sm space-y-1 min-w-[220px]">
             <div class="flex justify-between gap-8 text-gray-600">
-              <span>Subtotal</span>
+              <span>Subtotal (excl. VAT)</span>
               <span>{{ formatPrice(detail.subtotal) }}</span>
             </div>
             <div class="flex justify-between gap-8 text-gray-600">

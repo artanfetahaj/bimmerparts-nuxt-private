@@ -5,7 +5,11 @@ import { useCart } from '@/stores/cart'
 import { useLocale } from '@/stores/locale'
 import productService from '../services/product'
 
+// The cart keeps the visitor on the order: logo only, no menu or search
+definePageMeta({ layout: 'minimal' })
+
 const router = useRouter()
+const productLink = (item: { slug?: string }) => (item.slug ? `/producten/${item.slug}` : '/producten')
 const { cartItems, removeFromCart, updateQuantity, totalPrice } = useCart()
 const { t } = useLocale()
 
@@ -82,15 +86,6 @@ watch(cartItems, () => { loadBasketRecommendations() }, { immediate: true, deep:
 <template>
   <div class="min-h-screen bg-white">
     <div class="container mx-auto px-6 py-8">
-      <!-- Breadcrumb -->
-      <nav class="mb-6">
-        <ol class="flex items-center space-x-2 text-sm text-gray-600">
-          <li><NuxtLink to="/" class="hover:text-orange-500">{{ t('common.home') }}</NuxtLink></li>
-          <li class="text-gray-400">/</li>
-          <li class="text-gray-900">{{ t('cart.title') }}</li>
-        </ol>
-      </nav>
-
       <div class="mb-8">
         <h1 class="text-3xl font-bold text-gray-900">{{ t('cart.title') }}</h1>
       </div>
@@ -115,12 +110,12 @@ watch(cartItems, () => { loadBasketRecommendations() }, { immediate: true, deep:
               >
                 <!-- Mobile layout: stacked -->
                 <div class="flex gap-3 sm:hidden">
-                  <div class="w-20 h-20 bg-gray-50 rounded-lg overflow-hidden flex-shrink-0">
+                  <NuxtLink :to="productLink(item)" tabindex="-1" aria-hidden="true" class="block w-20 h-20 bg-gray-50 rounded-lg overflow-hidden flex-shrink-0">
                     <img :src="item.image" :alt="item.title" class="w-full h-full object-contain p-1" />
-                  </div>
+                  </NuxtLink>
                   <div class="flex-1 min-w-0">
                     <NuxtLink
-                      :to="item.slug ? `/producten/${item.slug}` : `/producten`"
+                      :to="productLink(item)"
                       class="text-sm font-medium text-gray-900 hover:text-orange-500 transition-colors line-clamp-2 block"
                     >{{ item.title }}</NuxtLink>
                     <div v-if="item.attributes && Object.keys(item.attributes).length > 0" class="text-xs text-gray-500 mt-0.5 space-y-0.5">
@@ -148,12 +143,12 @@ watch(cartItems, () => { loadBasketRecommendations() }, { immediate: true, deep:
                 <!-- Desktop layout: table row -->
                 <div class="hidden sm:grid items-center text-sm" style="grid-template-columns: 4fr 1fr 0.4fr 0.4fr; gap: 0 2rem;">
                   <div class="flex items-center space-x-3">
-                    <div class="w-16 h-16 bg-gray-50 rounded-lg overflow-hidden flex-shrink-0">
+                    <NuxtLink :to="productLink(item)" tabindex="-1" aria-hidden="true" class="block w-16 h-16 bg-gray-50 rounded-lg overflow-hidden flex-shrink-0">
                       <img :src="item.image" :alt="item.title" class="w-full h-full object-contain p-1" />
-                    </div>
+                    </NuxtLink>
                     <div class="flex-1">
                       <NuxtLink
-                        :to="item.slug ? `/producten/${item.slug}` : `/producten`"
+                        :to="productLink(item)"
                         class="text-sm font-medium text-gray-900 mb-1 hover:text-orange-500 transition-colors line-clamp-2"
                       >{{ item.title }}</NuxtLink>
                       <div v-if="item.attributes && Object.keys(item.attributes).length > 0" class="text-xs text-gray-500 mt-0.5 space-y-0.5">
@@ -189,7 +184,7 @@ watch(cartItems, () => { loadBasketRecommendations() }, { immediate: true, deep:
 
           <!-- Order Summary -->
           <div class="lg:col-span-1">
-            <div class="bg-white rounded-lg p-6 sticky top-[calc(var(--header-h)+1rem)]">
+            <div class="bg-white rounded-lg p-6 sticky top-4">
               <div class="mb-6">
                 <div class="relative">
                   <input
