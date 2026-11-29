@@ -87,7 +87,8 @@ onMounted(() => {
 const selectedShippingMethod = ref<'store' | 'post'>('post')
 const selectedPaymentMethod = ref<'bank' | 'card' | 'bancontact'>('bank')
 const acceptTerms = ref(false)
-const installationRequested = ref(true)
+// Off by default: a paid extra (EUR 20 reservation fee) must be chosen explicitly, never pre-selected.
+const installationRequested = ref(false)
 
 // Per-item installation opt-out map (true = install this item, false = ship it)
 const itemInstallMap = ref<Record<string, boolean>>({})
