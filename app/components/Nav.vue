@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, nextTick, onBeforeUnmount, onMounted } from 'vue'
+import { ref, onBeforeUnmount, onMounted } from 'vue'
 import { useCart } from '../stores/cart'
 import { useLocale } from '../stores/locale'
 import { useCarVariantStore } from '../stores/car-variant.store'
@@ -15,8 +15,6 @@ import {
   User,
   Menu,
   ChevronDown,
-  Search,
-  X,
 } from 'lucide-vue-next'
 
 const { totalItems } = useCart()
@@ -36,17 +34,6 @@ onMounted(() => {
 onBeforeUnmount(() => headerObserver?.disconnect())
 
 const isMobileMenuOpen = ref(false)
-
-// Mobile: the search field is a second row that only opens when the search icon is tapped
-const mobileSearchOpen = ref(false)
-function toggleMobileSearch() {
-  mobileSearchOpen.value = !mobileSearchOpen.value
-  if (mobileSearchOpen.value) {
-    nextTick(() => navRoot.value?.querySelector<HTMLInputElement>('[data-mobile-search] input')?.focus())
-  }
-}
-const route = useRoute()
-watch(() => route.fullPath, () => { mobileSearchOpen.value = false })
 const showBmwSeriesMenu = ref(false)
 
 // ─── Pre-fetch categories as soon as the nav mounts ──────────────────────────
@@ -133,18 +120,6 @@ function openSearchDialog() { carVariantStore.openDialog() }
           <SelectedCarVariant @click="openSearchDialog" />
         </div>
 
-        <!-- Mobile search toggle -->
-        <button
-          type="button"
-          @click.stop="toggleMobileSearch"
-          class="flex items-center justify-center w-10 h-10 text-gray-700 transition-colors border border-gray-300 rounded-full lg:hidden hover:bg-gray-50"
-          :aria-expanded="mobileSearchOpen"
-          :aria-label="mobileSearchOpen ? 'Zoeken sluiten' : 'Zoeken'"
-        >
-          <X v-if="mobileSearchOpen" class="w-5 h-5" />
-          <Search v-else class="w-5 h-5" />
-        </button>
-
         <!-- Cart -->
         <NuxtLink
           to="/winkelwagen"
@@ -182,8 +157,8 @@ function openSearchDialog() { carVariantStore.openDialog() }
       </div>
     </div>
 
-    <!-- Mobile search bar (opens from the search icon) -->
-    <div v-if="mobileSearchOpen" data-mobile-search class="lg:hidden px-4 pb-3 pt-1 border-t border-gray-100">
+    <!-- Mobile search bar (always visible) -->
+    <div class="lg:hidden px-4 pb-2.5">
       <SearchBar />
     </div>
 

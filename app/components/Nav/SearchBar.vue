@@ -141,14 +141,14 @@ onBeforeUnmount(() => {
         v-model="searchQuery"
         type="text"
         :placeholder="t('search.placeholder')"
-        class="h-12 pl-4 pr-14 rounded-full text-[15px] text-gray-900 placeholder-gray-500 w-full bg-gray-50 border-gray-300"
+        class="h-10 lg:h-12 pl-4 pr-12 lg:pr-14 rounded-full text-[15px] text-gray-900 placeholder-gray-500 w-full bg-gray-50 border-gray-300"
         autocomplete="off"
         @keydown="onKeydown"
         @focus="searchQuery.trim().length >= 2 && results.length > 0 && (isOpen = true)"
       />
       <button
         type="submit"
-        class="absolute flex items-center justify-center w-10 h-10 rounded-full right-1 top-1 bg-transparent text-gray-400 hover:text-gray-600"
+        class="absolute flex items-center justify-center w-8 h-8 lg:w-10 lg:h-10 rounded-full right-1 top-1 bg-transparent text-gray-400 hover:text-gray-600"
       >
         <Loader2 v-if="isLoading" class="w-5 h-5 animate-spin" />
         <Search v-else class="w-5 h-5" />
