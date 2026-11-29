@@ -326,7 +326,7 @@ const handleOrderNow = async () => {
         <!-- Left Column: Secure Checkout & Your Cart -->
         <div class="space-y-8">
           <!-- Secure Checkout Form -->
-          <div class="py-6 pr-6">
+          <div class="py-6 lg:pr-6">
             <h3 class="text-xl font-bold text-gray-900 mb-6">{{ t('checkout.secure') }}</h3>
             
             <form class="space-y-6">
@@ -380,8 +380,8 @@ const handleOrderNow = async () => {
                 </button>
               </div>
 
-              <!-- Row 3: Postcode | House number | Addition -->
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <!-- Row 3: Postcode | House number | Addition (postcode + number share a row on mobile) -->
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-x-5 gap-y-6 md:gap-8">
                 <div>
                   <label class="block text-sm font-medium text-gray-500 mb-2">
                     {{ t('checkout.postCode') }} <span class="text-red-500">*</span>
@@ -526,7 +526,7 @@ const handleOrderNow = async () => {
           </div>
 
           <!-- Your Cart -->
-          <div class="py-6 pr-6">
+          <div class="py-6 lg:pr-6">
             <h3 class="text-xl font-bold text-gray-900 mb-6">{{ t('checkout.yourCart') }}</h3>
             
             <div class="space-y-4">
