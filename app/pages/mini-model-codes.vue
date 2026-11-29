@@ -108,6 +108,7 @@ function yearRange(start?: number, end?: number) {
           alt="MINI"
           width="80"
           height="50"
+          fit="inside"
           class="object-contain h-10 drop-shadow"
         />
         <span class="text-sm font-medium text-gray-600">
@@ -147,6 +148,7 @@ function yearRange(start?: number, end?: number) {
             :alt="model.name"
             width="160"
             height="90"
+            fit="inside"
             class="object-contain w-[130px] h-[75px] shrink-0"
           />
           <div class="flex-1 min-w-0">

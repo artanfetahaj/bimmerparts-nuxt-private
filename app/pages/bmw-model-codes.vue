@@ -164,6 +164,7 @@ function yearRange(start?: number, end?: number) {
               :alt="s.label"
               width="120"
               height="70"
+              fit="inside"
               class="object-contain w-[100px] h-[60px] drop-shadow"
             />
             <div>
@@ -186,6 +187,7 @@ function yearRange(start?: number, end?: number) {
                   :alt="model.name"
                   width="160"
                   height="90"
+                  fit="inside"
                   class="object-contain w-[130px] h-[75px] shrink-0"
                 />
                 <div class="flex-1 min-w-0">
