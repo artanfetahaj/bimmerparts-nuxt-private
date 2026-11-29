@@ -375,8 +375,8 @@ const handleOrderNow = async () => {
                 </div>
               </div>
               <div v-else>
-                <button type="button" class="inline-flex items-center gap-1 p-0 text-sm font-semibold text-orange-900 underline decoration-orange-500 decoration-2 underline-offset-4 transition-colors hover:decoration-orange-700" @click="showCompany = true">
-                  <span aria-hidden="true" class="text-orange-600">+</span> Bestellen op bedrijfsnaam
+                <button type="button" class="p-0 text-sm font-semibold text-orange-900 underline decoration-orange-500 decoration-2 underline-offset-4 transition-colors hover:decoration-orange-700" @click="showCompany = true">
+                  Bestellen op bedrijfsnaam
                 </button>
               </div>
 
@@ -431,8 +431,8 @@ const handleOrderNow = async () => {
                 <p class="text-sm text-gray-500">
                   {{ isGeocoding ? 'Adres ophalen...' : 'Straat en plaats vullen we in op basis van postcode en huisnummer.' }}
                 </p>
-                <button type="button" class="inline-flex items-center gap-1 p-0 text-sm font-semibold text-orange-900 underline decoration-orange-500 decoration-2 underline-offset-4 transition-colors hover:decoration-orange-700" @click="showManualAddress = true">
-                  <span aria-hidden="true" class="text-orange-600">+</span> Adres of land zelf invullen
+                <button type="button" class="p-0 text-sm font-semibold text-orange-900 underline decoration-orange-500 decoration-2 underline-offset-4 transition-colors hover:decoration-orange-700" @click="showManualAddress = true">
+                  Adres of land zelf invullen
                 </button>
               </div>
 
