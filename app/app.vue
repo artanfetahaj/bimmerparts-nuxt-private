@@ -36,7 +36,6 @@ useSchemaOrg([
     },
     openingHoursSpecification: [
       { dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '17:00' },
-      { dayOfWeek: 'Saturday', opens: '10:00', closes: '14:00' },
     ],
     sameAs: ['https://www.instagram.com/bimmerpartsnl/'],
   }),

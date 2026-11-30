@@ -6,7 +6,7 @@ import { submitContactForm } from '../services/contact'
 
 useSeoMeta({
   title: 'Contact | BimmerParts – BMW & MINI onderdelen in De Kwakel',
-  description: 'Neem contact op met BimmerParts voor advies over BMW en MINI onderdelen. Noorddammerweg 35, De Kwakel. Ma–Vr 09:00–17:00, Za 10:00–14:00.',
+  description: 'Neem contact op met BimmerParts voor advies over BMW en MINI onderdelen. Noorddammerweg 35, De Kwakel. Ma–Vr 09:00–17:00, Za op afspraak.',
 })
 
 const router = useRouter()
@@ -175,7 +175,7 @@ const handleSubmit = async () => {
                 </div>
                 <h3 class="text-lg font-bold text-gray-900 mb-1">Noorddammerweg 35, Unit 11<br>1424NW De Kwakel</h3>
                 <p class="text-orange-500 font-medium mb-2">{{ t('contact.visitUs') }}</p>
-                <p class="text-gray-600 text-base leading-relaxed">Ma–Vr: 09:00–17:00 &nbsp;|&nbsp; Za: 10:00–14:00</p>
+                <p class="text-gray-600 text-base leading-relaxed">Ma–Vr: 09:00–17:00 &nbsp;|&nbsp; Za: op afspraak</p>
               </div>
             </div>
           </div>
