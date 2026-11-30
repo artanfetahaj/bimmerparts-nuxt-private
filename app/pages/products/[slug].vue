@@ -445,13 +445,13 @@ useSeoMeta({
           class="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] lg:hidden"
         >
           <div class="flex items-center gap-3">
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <p class="truncate text-xs text-gray-500">{{ product.name }}</p>
-              <p class="text-lg font-bold leading-tight text-gray-900">&euro;{{ formatPrice(price) }}</p>
+              <p class="whitespace-nowrap text-lg font-bold leading-tight text-gray-900">&euro;{{ formatPrice(price) }}</p>
             </div>
             <button
               type="button"
-              class="ml-auto shrink-0 cursor-pointer rounded-full bg-orange-500 px-6 py-3 font-semibold text-zinc-900 transition-colors hover:bg-orange-600"
+              class="shrink-0 cursor-pointer rounded-full bg-orange-500 px-4 py-3 text-sm sm:px-6 sm:text-base font-semibold text-zinc-900 transition-colors hover:bg-orange-600"
               @click="buyButtonEl?.click()"
             >
               {{ t('productDetail.addToCart') }}
