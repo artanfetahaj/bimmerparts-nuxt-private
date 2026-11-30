@@ -385,9 +385,11 @@ useSchemaOrg([
     offers: () => ({
       price: basePrice.value.toFixed(2),
       priceCurrency: 'EUR',
-      // The API sends no stock figure while stock keeping is off: then nothing is claimed
-      availability: typeof product.value?.stock !== 'number' ? undefined
-        : stockCount.value > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      // While stock keeping is off the API sends no stock figure and every product on sale is orderable: InStock.
+      // With stock keeping on, the figure decides.
+      availability: typeof product.value?.stock !== 'number' || stockCount.value > 0
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/OutOfStock',
       url: `${siteOrigin}/producten/${route.params.slug}`,
       // Shows the delivery cost under the price in Google (no delivery time is claimed)
       shippingDetails: typeof product.value?.shipping_cost_nl === 'number'
