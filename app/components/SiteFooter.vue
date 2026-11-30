@@ -58,18 +58,30 @@ const { openSettings: openCookieSettings } = useCookieConsent()
         <!-- Right Section: Contact -->
         <div class="md:col-span-1">
           <div class="space-y-3 mb-6">
-            <div class="flex items-center gap-2 text-gray-600 text-sm">
+            <!-- The address opens in maps, the e-mail address in the mail program and the number in the phone -->
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Noorddammerweg+35+Unit+11+1424+NW+De+Kwakel"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center gap-2 text-gray-600 text-sm hover:text-gray-900 hover:underline transition-colors"
+            >
               <img src="/images/location.png" alt="Locatie" class="w-4 h-4" />
               <span>Noorddammerweg 35, Unit 11 1424NW De Kwakel</span>
-            </div>
-            <div class="flex items-center gap-2 text-gray-600 text-sm">
+            </a>
+            <a
+              href="mailto:info@bimmerparts.nl"
+              class="flex items-center gap-2 text-gray-600 text-sm hover:text-gray-900 hover:underline transition-colors"
+            >
               <img src="/images/sms.png" alt="E-mail" class="w-4 h-4" />
               <span>info@bimmerparts.nl</span>
-            </div>
-            <div class="flex items-center gap-2 text-gray-600 text-sm">
+            </a>
+            <a
+              href="tel:+31613767946"
+              class="flex items-center gap-2 text-gray-600 text-sm hover:text-gray-900 hover:underline transition-colors"
+            >
               <img src="/images/Phone.png" alt="Telefoon" class="w-4 h-4" />
               <span>+31613767946</span>
-            </div>
+            </a>
           </div>
 
           <div class="mb-6 flex items-center gap-3">
