@@ -5,6 +5,18 @@ import { useCategoryStore } from '../stores/category.store'
 const { t } = useLocale()
 const categoryStore = useCategoryStore()
 const { openSettings: openCookieSettings } = useCookieConsent()
+
+// The payment methods the shop offers at the checkout (what is enabled at Mollie). The logos are Mollie's own,
+// kept in public/images/payment. PayPal is not enabled, so it is not listed.
+const paymentMethods = [
+  { src: '/images/payment/ideal.svg', alt: 'iDEAL | Wero' },
+  { src: '/images/visa.png', alt: 'Visa' },
+  { src: '/images/mastercard.png', alt: 'Mastercard' },
+  { src: '/images/payment/applepay.svg', alt: 'Apple Pay' },
+  { src: '/images/payment/klarna.svg', alt: 'Klarna' },
+  { src: '/images/payment/bancontact.svg', alt: 'Bancontact' },
+  { src: '/images/payment/banktransfer.svg', alt: 'Vooraf overmaken' },
+]
 </script>
 
 <template>
@@ -84,10 +96,13 @@ const { openSettings: openCookieSettings } = useCookieConsent()
             </a>
           </div>
 
-          <div class="mb-6 flex items-center gap-3">
-            <p class="text-gray-600 text-sm">Wij accepteren:</p>
-            <img src="/images/visa.png" alt="Visa" class="h-6" />
-            <img src="/images/mastercard.png" alt="Mastercard" class="h-6" />
+          <div class="mb-6">
+            <p class="text-gray-600 text-sm mb-2">Wij accepteren:</p>
+            <ul class="flex flex-wrap items-center gap-2">
+              <li v-for="method in paymentMethods" :key="method.alt">
+                <img :src="method.src" :alt="method.alt" :title="method.alt" class="h-6 w-auto" loading="lazy" />
+              </li>
+            </ul>
           </div>
 
           <div class="flex items-center gap-3">
