@@ -65,7 +65,7 @@ watch(() => props.open, (open) => {
         <!-- Header -->
         <div class="flex items-center justify-between px-5 pt-5 pb-4">
           <NuxtLink to="/" @click="navigate">
-            <img src="/images/bimmerparts-logo.png" alt="BIMMERParts" class="h-12 w-auto object-contain" />
+            <img src="/images/bimmerparts-logo.svg" alt="BIMMERParts" class="h-12 w-auto object-contain" />
           </NuxtLink>
           <button
             @click="emit('close')"

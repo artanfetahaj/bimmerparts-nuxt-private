@@ -71,7 +71,7 @@ const handleLogin = async () => {
     <div class="w-full max-w-md md:max-w-lg mx-auto">
       <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
         <NuxtLink to="/" class="mb-6 flex justify-center" aria-label="BimmerParts, naar de homepage">
-          <img src="/images/bimmerparts-logo.png" alt="BimmerParts" width="908" height="164" class="h-auto w-[240px] max-w-full object-contain" />
+          <img src="/images/bimmerparts-logo.svg" alt="BimmerParts" width="908" height="164" class="h-auto w-[240px] max-w-full object-contain" />
         </NuxtLink>
 
         <h1 class="text-2xl font-bold text-gray-900 mb-6">{{ t('auth.loginTitle') }}</h1>
