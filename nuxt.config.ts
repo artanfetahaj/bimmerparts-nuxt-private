@@ -33,8 +33,10 @@ export default defineNuxtConfig({
     '/producten/**': { isr: { expiration: 600 } },
     '/bmw-model-codes': { isr: { expiration: 3600 } },
     '/mini-model-codes': { isr: { expiration: 3600 } },
-    '/over-ons': { prerender: true },
-    '/contact': { prerender: true },
+    // Not prerendered: a prerendered page gets a hash-based CSP with 'strict-dynamic', which blocked the lazily
+    // imported chunks and made hydration fail (error 500 screen on every refresh). ISR uses the nonce CSP like the rest.
+    '/over-ons': { isr: { expiration: 3600 } },
+    '/contact': { isr: { expiration: 3600 } },
     // Private / transactional pages: client-only and kept out of search results.
     // Strictest CSP: no GTM hosts (GTM is intentionally not loaded on these routes).
     '/winkelwagen': { ssr: false, robots: false },
@@ -245,7 +247,7 @@ export default defineNuxtConfig({
           'https://www.googletagmanager.com',
           'https://www.mollie.com', // payment method logos in the checkout
         ],
-        'frame-src': ['https://www.googletagmanager.com'],
+        'frame-src': ['https://www.googletagmanager.com', 'https://www.google.com'], // google.com: Maps on the contact page
         'form-action': ["'self'", 'https://www.mollie.com'],
         'frame-ancestors': ["'none'"],
         'base-uri': ["'self'"],
