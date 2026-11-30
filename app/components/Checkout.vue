@@ -176,11 +176,59 @@ const countries = [
 
 // Computed values
 const subtotal = computed(() => totalPrice.value)
-const deliveryFee = computed(() => {
-  if (!needsShipping.value) return 0
-  if (selectedShippingMethod.value !== 'post') return 0
-  return 10
+// Shipping depends on the country and the weight, so the API works it out. The order is priced again on the server.
+const shippingQuote = ref<{ loading: boolean; supported: boolean; cost: number | null; failed: boolean }>({
+  loading: false, supported: true, cost: null, failed: false,
 })
+const sendsByPost = computed(() => needsShipping.value && selectedShippingMethod.value === 'post')
+const countryNotServed = computed(() => sendsByPost.value && !shippingQuote.value.supported)
+// No order while the amount is unknown or cannot be shipped
+const shippingBlocked = computed(() =>
+  sendsByPost.value && (shippingQuote.value.loading || shippingQuote.value.failed || countryNotServed.value || shippingQuote.value.cost === null),
+)
+const countryLabel = computed(() => countries.find(c => c.value === formData.value.country)?.label || formData.value.country)
+const deliveryFee = computed(() => (sendsByPost.value ? shippingQuote.value.cost ?? 0 : 0))
+
+let quoteTimer: ReturnType<typeof setTimeout> | undefined
+let quoteSeq = 0
+const refreshShippingQuote = async () => {
+  if (!sendsByPost.value || !formData.value.country || cartItems.value.length === 0) {
+    shippingQuote.value = { loading: false, supported: true, cost: null, failed: false }
+    return
+  }
+  const seq = ++quoteSeq
+  shippingQuote.value = { ...shippingQuote.value, loading: true, failed: false }
+  try {
+    const q = await ordersService.getShippingQuote(
+      formData.value.country,
+      cartItems.value.map(ci => ({
+        product_id: ci.product_id,
+        quantity: ci.quantity,
+        ...(installationRequested.value ? { install: itemInstallMap.value[ci.id] !== false } : {}),
+      })),
+    )
+    if (seq !== quoteSeq) return
+    shippingQuote.value = { loading: false, supported: q.supported, cost: q.shipping_cost, failed: false }
+  } catch {
+    if (seq !== quoteSeq) return
+    shippingQuote.value = { loading: false, supported: true, cost: null, failed: true }
+  }
+}
+watch(
+  [
+    () => formData.value.country,
+    () => cartItems.value.map(ci => `${ci.product_id}:${ci.quantity}`).join(','),
+    installationRequested,
+    () => JSON.stringify(itemInstallMap.value),
+    selectedShippingMethod,
+  ],
+  () => {
+    if (typeof window === 'undefined') return
+    clearTimeout(quoteTimer)
+    quoteTimer = setTimeout(refreshShippingQuote, 250)
+  },
+  { immediate: true },
+)
 // Prices include VAT: this is the part of the item prices that is VAT, it is not added to the total
 const btwAmount = computed(() => subtotal.value - subtotal.value / 1.21)
 const orderTotal = computed(() => subtotal.value + deliveryFee.value + reservationFee.value)
@@ -263,6 +311,7 @@ const validateForm = () => {
 
 const handleOrderNow = async () => {
   if (!validateForm()) return
+  if (shippingBlocked.value) return
 
   if (!acceptTerms.value) {
     showTermsError.value = true
@@ -761,10 +810,19 @@ const handleOrderNow = async () => {
                 <span class="text-gray-600">{{ t('checkout.deliveryFee') }}</span>
                 <span class="font-medium">
                   <template v-if="!needsShipping && installationRequested">Gratis</template>
+                  <template v-else-if="sendsByPost && shippingQuote.loading">...</template>
+                  <template v-else-if="countryNotServed || (sendsByPost && shippingQuote.failed)">n.v.t.</template>
                   <template v-else>€{{ deliveryFee.toFixed(2).replace('.', ',') }}</template>
                 </span>
               </div>
               <p v-if="!needsShipping && installationRequested" class="text-xs text-gray-400 -mt-1">Geen verzendkosten, alles wordt bij ons geïnstalleerd.</p>
+              <p v-else-if="countryNotServed" class="text-xs text-red-600 -mt-1">
+                Verzenden naar {{ countryLabel }} kan helaas niet via de webshop. Kies een ander land, haal je bestelling op in onze winkel of neem contact met ons op.
+              </p>
+              <p v-else-if="sendsByPost && shippingQuote.failed" class="text-xs text-red-600 -mt-1">
+                De verzendkosten konden niet worden berekend. Controleer je verbinding en probeer het opnieuw.
+              </p>
+              <p v-else-if="sendsByPost" class="text-xs text-gray-400 -mt-1">Verzendkosten voor {{ countryLabel }}, op basis van het gewicht van je bestelling.</p>
 
               <!-- BTW row -->
               <div class="flex justify-between text-sm pt-1">
@@ -845,7 +903,7 @@ const handleOrderNow = async () => {
                         </svg>
                         <div class="text-sm text-gray-700 leading-relaxed space-y-0.5">
                           <div class="flex justify-between gap-6"><span>Maandag t/m vrijdag</span><span class="font-medium">09:00 – 17:00</span></div>
-                          <div class="flex justify-between gap-6"><span>Zaterdag</span><span class="font-medium">10:00 – 14:00</span></div>
+                          <div class="flex justify-between gap-6"><span>Zaterdag</span><span class="font-medium">Op afspraak</span></div>
                           <div class="flex justify-between gap-6"><span>Zondag</span><span class="font-medium text-gray-400">Gesloten</span></div>
                         </div>
                       </div>
@@ -911,7 +969,7 @@ const handleOrderNow = async () => {
               <button
                 type="button"
                 @click="handleOrderNow"
-                :disabled="isSubmitting"
+                :disabled="isSubmitting || shippingBlocked"
                 class="w-full flex items-center justify-center gap-3 rounded-full bg-orange-500 px-6 py-4 text-lg font-bold text-zinc-900 cursor-pointer transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <span>{{ isSubmitting ? t('checkout.redirectingToPayment') : t('checkout.orderNow') }}</span>

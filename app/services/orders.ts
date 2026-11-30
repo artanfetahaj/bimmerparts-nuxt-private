@@ -51,6 +51,13 @@ export interface PaymentMethodOption {
   image?: string | null
 }
 
+export interface ShippingQuote {
+  /** false when we do not ship to that country under our carrier contract */
+  supported: boolean
+  /** Including VAT; null when not supported */
+  shipping_cost: number | null
+}
+
 export interface InitiatePaymentResponse {
   checkout_url: string
   payment_id: string
@@ -75,6 +82,19 @@ class OrdersService {
   async createOrder(payload: CreateOrderPayload): Promise<CreateOrderResponse> {
     const res = await api.post('/orders', payload)
     return res.data?.data || res.data || { order_number: '', order_access_token: '' }
+  }
+
+  /** What sending these items to a country costs. The order is priced again on the server. */
+  async getShippingQuote(
+    country: string,
+    items: { product_id: string; quantity: number; install?: boolean }[],
+  ): Promise<ShippingQuote> {
+    const res = await api.post('/shipping-quote', { country, items })
+    const data = res.data?.data
+    return {
+      supported: data?.supported !== false,
+      shipping_cost: data?.shipping_cost === null || data?.shipping_cost === undefined ? null : Number(data.shipping_cost),
+    }
   }
 
   /** The methods enabled for the shop that can pay this amount. */

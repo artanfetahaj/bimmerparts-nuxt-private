@@ -5,11 +5,35 @@ import { Trash2 } from 'lucide-vue-next'
 import { useCart } from '@/stores/cart'
 import { useLocale } from '@/stores/locale'
 import productService from '../services/product'
+import ordersService from '../services/orders'
 
 const router = useRouter()
 const productLink = (item: { slug?: string }) => (item.slug ? `/producten/${item.slug}` : '/producten')
 const { cartItems, removeFromCart, updateQuantity, totalPrice } = useCart()
 const { t } = useLocale()
+
+// Shipping depends on the country and the weight. The cart shows what it costs to the Netherlands; the checkout
+// works it out for the country the customer fills in.
+const shippingEstimate = ref<number | null>(null)
+let estimateSeq = 0
+const loadShippingEstimate = async () => {
+  if (typeof window === 'undefined') return
+  if (cartItems.value.length === 0) {
+    shippingEstimate.value = null
+    return
+  }
+  const seq = ++estimateSeq
+  try {
+    const q = await ordersService.getShippingQuote(
+      'Netherlands',
+      cartItems.value.map((i: any) => ({ product_id: i.product_id, quantity: i.quantity })),
+    )
+    if (seq === estimateSeq) shippingEstimate.value = q.shipping_cost
+  } catch {
+    if (seq === estimateSeq) shippingEstimate.value = null
+  }
+}
+watch(() => cartItems.value.map((i: any) => `${i.product_id}:${i.quantity}`).join(','), loadShippingEstimate, { immediate: true })
 
 const promoCode = ref('')
 const promoCodeApplied = ref(false)
@@ -220,13 +244,16 @@ watch(cartItems, () => { loadBasketRecommendations() }, { immediate: true, deep:
                 </div>
                 <div class="flex justify-between text-sm">
                   <span class="text-gray-600">Verzendkosten</span>
-                  <span class="font-medium text-gray-500">€10,00*</span>
+                  <span class="font-medium text-gray-500">
+                    <template v-if="shippingEstimate !== null">€{{ shippingEstimate.toFixed(2).replace('.', ',') }}*</template>
+                    <template v-else>Bij afrekenen</template>
+                  </span>
                 </div>
-                <p class="text-xs text-gray-400 -mt-1">* Gratis bij montage door ons. Zie afrekenen voor details.</p>
+                <p class="text-xs text-gray-400 -mt-1">* Verzendkosten voor Nederland. Het bedrag hangt af van het land en het gewicht en wordt bij het afrekenen berekend. Gratis bij montage door ons.</p>
                 <div class="border-t border-gray-200 pt-3">
                   <div class="flex justify-between text-lg font-bold">
                     <span>{{ t('cart.total') }}</span>
-                    <span>€{{ (totalPrice + 10).toFixed(2).replace('.', ',') }}*</span>
+                    <span>€{{ (totalPrice + (shippingEstimate ?? 0)).toFixed(2).replace('.', ',') }}*</span>
                   </div>
                 </div>
               </div>
