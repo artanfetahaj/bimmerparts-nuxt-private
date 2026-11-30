@@ -29,6 +29,7 @@ export interface Product {
   part_number?: string
   category_id?: number
   stock?: number | string | null
+  shipping_cost_nl?: number | null
   status: string
   created_at: string
   category?: {
