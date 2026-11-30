@@ -5,18 +5,20 @@ import { BMW_SERIES } from '@/collections/bmw-series'
 import type { CarVariant } from '@/models/CarVariant'
 import type { CarModel as CarModelType } from '@/models/CarModel'
 import { useCarVariantStore } from '@/stores/car-variant.store'
+import { BMW_MODEL_CODE_COLUMNS, BMW_MODEL_CODE_TABLE } from '@/collections/model-code-tables'
 
 const carVariantStore = useCarVariantStore()
 
 useHead({
-  title: 'BMW Model Codes – Alle Series, Modellen en Uitvoeringen | BimmerParts',
+  // Title and description of the old page, which ranked best in Google; the second sentence adds what the new page offers
+  title: 'BMW Model Codes - Uitleg BMW model codes',
   meta: [
     {
       name: 'description',
       content:
-        'Overzicht van alle BMW model codes, series, modellen en uitvoeringen. Vind snel de juiste BMW-onderdelen op basis van jouw serie, model en uitvoering.',
+        'Uitleg van codebenamingen van de E, F en G nummers van BMW. Bekijk alle series, modellen, uitvoeringen en bouwjaren.',
     },
-    { property: 'og:title', content: 'BMW Model Codes – BimmerParts' },
+    { property: 'og:title', content: 'BMW Model Codes - Uitleg BMW model codes' },
     {
       property: 'og:description',
       content:
@@ -89,7 +91,7 @@ function yearRange(start?: number, end?: number) {
       <div class="container mx-auto px-6 md:px-10 py-16 md:py-20">
         <p class="text-orange-400 text-xs font-semibold uppercase tracking-widest mb-3">BimmerParts</p>
         <h1 class="text-3xl md:text-5xl font-bold leading-tight mb-4">
-          BMW Model Codes
+          BMW Model Codes - Uitleg
         </h1>
         <p class="text-gray-300 text-lg max-w-2xl leading-relaxed">
           Volledig overzicht van alle BMW series, modellen en uitvoeringen.
@@ -112,6 +114,9 @@ function yearRange(start?: number, end?: number) {
         </div>
       </div>
     </div>
+
+    <!-- ── Explanation of the old page ───────────────────────────────────────── -->
+    <ModelCodeIntro brand="BMW" />
 
     <!-- ── Series nav bar ────────────────────────────────────────────────────── -->
     <div class="sticky top-[var(--header-h)] z-20 bg-white border-b border-gray-200 shadow-sm">
@@ -240,6 +245,13 @@ function yearRange(start?: number, end?: number) {
         </section>
       </template>
     </div>
+
+    <!-- ── Tables of the old page: model, code and build year ────────────────── -->
+    <ModelCodeTable
+      title="Alle BMW model codes met bouwjaar"
+      :columns="BMW_MODEL_CODE_COLUMNS"
+      :groups="BMW_MODEL_CODE_TABLE"
+    />
 
   </div>
 </template>

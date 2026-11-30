@@ -4,18 +4,20 @@ import { CarModel, CarModelIncludes } from '@/models/CarModel'
 import type { CarVariant } from '@/models/CarVariant'
 import type { CarModel as CarModelType } from '@/models/CarModel'
 import { useCarVariantStore } from '@/stores/car-variant.store'
+import { MINI_MODEL_CODE_COLUMNS, MINI_MODEL_CODE_TABLE } from '@/collections/model-code-tables'
 
 const carVariantStore = useCarVariantStore()
 
 useHead({
-  title: 'MINI Model Codes – Alle Modellen en Uitvoeringen | BimmerParts',
+  // Title and description of the old page, which ranked best in Google; the second sentence adds what the new page offers
+  title: 'MINI Model Codes - Uitleg MINI model codes',
   meta: [
     {
       name: 'description',
       content:
-        'Overzicht van alle MINI model codes, modellen en uitvoeringen. Vind snel de juiste MINI-onderdelen op basis van jouw model en uitvoering.',
+        'Uitleg van codebenamingen van de R en F nummers van MINI. Bekijk alle modellen, uitvoeringen en bouwjaren.',
     },
-    { property: 'og:title', content: 'MINI Model Codes – BimmerParts' },
+    { property: 'og:title', content: 'MINI Model Codes - Uitleg MINI model codes' },
     {
       property: 'og:description',
       content:
@@ -76,7 +78,7 @@ function yearRange(start?: number, end?: number) {
       <div class="container mx-auto px-6 md:px-10 py-16 md:py-20">
         <p class="text-orange-400 text-xs font-semibold uppercase tracking-widest mb-3">BimmerParts</p>
         <h1 class="text-3xl md:text-5xl font-bold leading-tight mb-4">
-          MINI Model Codes
+          MINI Model Codes - Uitleg
         </h1>
         <p class="text-gray-300 text-lg max-w-2xl leading-relaxed">
           Volledig overzicht van alle MINI modellen en uitvoeringen.
@@ -99,6 +101,9 @@ function yearRange(start?: number, end?: number) {
         </div>
       </div>
     </div>
+
+    <!-- ── Explanation of the old page ───────────────────────────────────────── -->
+    <ModelCodeIntro brand="Mini" />
 
     <!-- ── MINI badge ────────────────────────────────────────────────────────── -->
     <div class="bg-white border-b border-gray-200 shadow-sm">
@@ -198,6 +203,13 @@ function yearRange(start?: number, end?: number) {
         </div>
       </article>
     </div>
+
+    <!-- ── Table of the old page: model, type, code and build year ───────────── -->
+    <ModelCodeTable
+      title="Alle MINI model codes met bouwjaar"
+      :columns="MINI_MODEL_CODE_COLUMNS"
+      :groups="MINI_MODEL_CODE_TABLE"
+    />
 
   </div>
 </template>
