@@ -7,13 +7,14 @@ const categoryStore = useCategoryStore()
 const { openSettings: openCookieSettings } = useCookieConsent()
 
 // The payment methods the shop offers at the checkout (what is enabled at Mollie). The logos are Mollie's own,
-// kept in public/images/payment. PayPal is not enabled, so it is not listed.
+// kept in public/images/payment.
 const paymentMethods = [
   { src: '/images/payment/ideal.svg', alt: 'iDEAL | Wero' },
   { src: '/images/visa.png', alt: 'Visa' },
   { src: '/images/mastercard.png', alt: 'Mastercard' },
   { src: '/images/payment/applepay.svg', alt: 'Apple Pay' },
   { src: '/images/payment/klarna.svg', alt: 'Klarna' },
+  { src: '/images/payment/paypal.svg', alt: 'PayPal' },
   { src: '/images/payment/bancontact.svg', alt: 'Bancontact' },
   { src: '/images/payment/banktransfer.svg', alt: 'Vooraf overmaken' },
 ]
