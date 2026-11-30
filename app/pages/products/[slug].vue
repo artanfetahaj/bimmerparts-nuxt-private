@@ -389,6 +389,14 @@ useSchemaOrg([
       availability: typeof product.value?.stock !== 'number' ? undefined
         : stockCount.value > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       url: `${siteOrigin}/producten/${route.params.slug}`,
+      // Shows the delivery cost under the price in Google (no delivery time is claimed)
+      shippingDetails: typeof product.value?.shipping_cost_nl === 'number'
+        ? {
+            '@type': 'OfferShippingDetails',
+            shippingRate: { '@type': 'MonetaryAmount', value: product.value.shipping_cost_nl.toFixed(2), currency: 'EUR' },
+            shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'NL' },
+          }
+        : undefined,
     }),
   }),
 ])
