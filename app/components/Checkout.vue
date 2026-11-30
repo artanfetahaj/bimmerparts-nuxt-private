@@ -191,8 +191,8 @@ const orderTotal = computed(() => subtotal.value + deliveryFee.value + reservati
 const IDEAL_WERO_LOGO = 'https://www.mollie.com/external/icons/payment-methods/ideal.svg'
 const FALLBACK_METHODS: PaymentMethodOption[] = [
   { id: 'ideal', label: 'iDEAL | Wero', image: IDEAL_WERO_LOGO },
-  { id: 'bancontact', label: 'Bancontact' },
   { id: 'creditcard', label: 'Creditcard / debitcard' },
+  { id: 'bancontact', label: 'Bancontact' },
 ]
 const paymentMethods = ref<PaymentMethodOption[]>(FALLBACK_METHODS)
 
