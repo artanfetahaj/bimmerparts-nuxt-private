@@ -152,7 +152,8 @@ export default defineNuxtConfig({
     disallow: ['/winkelwagen', '/kassa', '/bestelling-bevestigd', '/account', '/wishlist'],
   },
   site: {
-    url: 'https://bimmerparts.nl',
+    // The canonical address: bimmerparts.nl redirects to www, so canonicals and og:url must say www
+    url: 'https://www.bimmerparts.nl',
     name: 'bimmerparts.nl',
     description: 'Originele en aftermarket BMW onderdelen voor alle modellen. Snel geleverd vanuit eigen voorraad.',
     defaultLocale: 'nl',
@@ -175,7 +176,7 @@ export default defineNuxtConfig({
       ogSiteName: 'BimmerParts',
       ogLocale: 'nl_NL',
       ogType: 'website',
-      ogUrl: 'https://bimmerparts.nl',
+      // No fixed ogUrl: a fixed one made every page claim to be the homepage. Nuxt SEO sets og:url per page.
       ogTitle: 'BimmerParts, Originele BMW Onderdelen',
       ogImage: '/images/hero2.png',
       twitterImage: '/images/hero2.png',

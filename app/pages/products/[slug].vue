@@ -425,12 +425,18 @@ onMounted(() => {
 })
 onBeforeUnmount(() => { buyObserver?.disconnect(); footerObserver?.disconnect() })
 
+// The title already ends with the brand ("... | BimmerParts"), so the site's own title template must not add it again
 useSeoMeta({
+  titleTemplate: '%s',
   title: seoTitle,
   description: seoDescription,
   ogTitle: seoTitle,
   ogDescription: seoDescription,
   ogImage: () => productImages.value?.[0],
+  // Without these, Twitter and others fall back to the site-wide default picture
+  twitterTitle: seoTitle,
+  twitterDescription: seoDescription,
+  twitterImage: () => productImages.value?.[0],
 })
 </script>
 
