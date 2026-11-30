@@ -82,18 +82,14 @@ const badges = computed(() => {
 
 const formatPrice = (n: number) => n.toFixed(2).replace('.', ',')
 
-// On a phone the cards are stacked, so each frame takes the shape of its image: nothing is cut off and there are no
-// white bands. From two columns up the cards in a row need the same 3:2 frame; an image close to that shape fills it,
-// any other shape (square, tall, very wide) is shown whole.
+// Every card has the same 3:2 frame, so the cards in a row line up. On a phone the image is always shown whole; from
+// tablet width up an image close to 3:2 fills the frame.
 const imageEl = ref<HTMLImageElement | null>(null)
-const imageRatio = ref(1.5)
 const fillsFrame = ref(false)
 const fitImage = () => {
   const img = imageEl.value
   if (!img?.naturalWidth || !img.naturalHeight) return
   const ratio = img.naturalWidth / img.naturalHeight
-  // Limits keep a very tall or very wide image from making an odd card
-  imageRatio.value = Math.min(2.2, Math.max(0.8, ratio))
   fillsFrame.value = ratio >= 1.3 && ratio <= 1.8
 }
 // The image may already be there before the page is interactive, then no load event follows
@@ -135,10 +131,7 @@ onMounted(fitImage)
     </button>
 
     <!-- Image -->
-    <div
-      class="relative overflow-hidden rounded-t-lg bg-white flex items-center justify-center w-full shrink-0 aspect-[var(--image-ratio)] sm:aspect-[3/2]"
-      :style="{ '--image-ratio': imageRatio }"
-    >
+    <div class="relative overflow-hidden rounded-t-lg bg-white flex items-center justify-center w-full shrink-0 aspect-[3/2]">
       <img
         v-if="product.image?.thumbnail || product.image?.url"
         ref="imageEl"

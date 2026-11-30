@@ -57,7 +57,7 @@ const ratingLabels = {
           </svg>
         </div>
         <div class="text-sm text-gray-600 mt-1">
-          {{ statistics.total_reviews }} {{ statistics.total_reviews === 1 ? 'Beoordeel' : 'Beoordelingen' }}
+          {{ statistics.total_reviews }} {{ statistics.total_reviews === 1 ? 'beoordeling' : 'beoordelingen' }}
         </div>
       </div>
 

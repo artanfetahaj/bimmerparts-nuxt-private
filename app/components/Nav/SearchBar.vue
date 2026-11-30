@@ -1,15 +1,24 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { Search, Loader2 } from 'lucide-vue-next'
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { Search, Loader2, Folder, Tag } from 'lucide-vue-next'
 import { Input } from '../ui/input'
 import { useLocale } from '../../stores/locale'
 import { Product } from '@/models/Product'
+import { useCategoryStore } from '@/stores/category.store'
+import { useProductFilters } from '@/composables/useProductFilters'
+import { getProductBrands } from '@/services/productBrand'
 
 const { t } = useLocale()
 const router = useRouter()
+const route = useRoute()
+const categoryStore = useCategoryStore()
+// The results page also filters on the chosen car, so the suggestions do the same and say so
+const { brands, carLabel, apiFilters } = useProductFilters()
 
-const searchQuery = ref('')
+const searchQuery = ref((route.query.search as string) || '')
 const results = ref<any[]>([])
+const total = ref(0)
+let request = 0
 const isOpen = ref(false)
 const isLoading = ref(false)
 const activeIndex = ref(-1)
@@ -25,14 +34,20 @@ async function fetchResults(query: string) {
     return
   }
 
+  const current = ++request
   isLoading.value = true
   isOpen.value = true
+  if (brands.value.length === 0) getProductBrands().then((list) => { brands.value = list }).catch(() => {})
 
   try {
+    const { car_variants, car_model } = apiFilters.value
     const response = await new Product()
-      .filter({ search: query.trim() })
-      .limit(6)
+      .filter({ search: query.trim(), ...(car_variants ? { car_variants } : {}), ...(car_model ? { car_model } : {}) })
+      .limit(4)
       .all()
+    // Typing goes on while the answer is on its way: only the newest question counts
+    if (current !== request) return
+    total.value = (response as any)?.meta?.total ?? 0
     const items: any[] = Array.isArray(response) ? response : (response as any)?.data ?? []
     results.value = items.map((p: any) => ({
       id: p.id,
@@ -45,15 +60,76 @@ async function fetchResults(query: string) {
       image: p.image?.thumbnail_url ?? p.image?.original_url ?? p.image?.thumbnail ?? p.image?.original ?? null,
     }))
   } catch {
+    if (current !== request) return
     results.value = []
+    total.value = 0
   } finally {
-    isLoading.value = false
+    if (current === request) isLoading.value = false
   }
 }
+
+// ─── Categories and brands that match what is typed ──────────────────────────
+const plain = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+interface Suggestion { key: string; label: string; hint: string; icon: any; query: Record<string, string> }
+
+const suggestions = computed<Suggestion[]>(() => {
+  const term = plain(searchQuery.value.trim())
+  if (term.length < 2) return []
+
+  const found: Suggestion[] = []
+  for (const brand of brands.value) {
+    if (plain(brand.name).startsWith(term)) found.push({ key: `b-${brand.id}`, label: brand.name, hint: 'Merk', icon: Tag, query: { brand: brand.id } })
+  }
+  const add = (key: string, label: string, hint: string, query: Record<string, string>) => {
+    // A word of the name has to start with what is typed
+    if (plain(label).split(/[^a-z0-9]+/).some(word => word.startsWith(term))) found.push({ key, label, hint, icon: Folder, query })
+  }
+  for (const main of categoryStore.mainCategories) {
+    add(`m-${main.id}`, main.name, 'Categorie', { main_category: main.id })
+    for (const category of main.categories ?? []) {
+      add(`p-${category.id}`, category.name, `Categorie in ${main.name}`, { product_category: category.id })
+      for (const sub of category.subcategories ?? []) add(`s-${sub.id}`, sub.name, `Categorie in ${category.name}`, { subcategory: sub.slug })
+    }
+  }
+  return found.slice(0, 3)
+})
+
+// Keyboard order: categories and brands, products, "all results"
+const itemCount = computed(() => suggestions.value.length + results.value.length + (results.value.length ? 1 : 0))
+
+function selectSuggestion(suggestion: Suggestion) {
+  close()
+  searchQuery.value = ''
+  router.push({ path: '/producten', query: suggestion.query })
+}
+
+function close() {
+  isOpen.value = false
+  activeIndex.value = -1
+  if (debounceTimer) clearTimeout(debounceTimer)
+  request++
+  isLoading.value = false
+}
+
+// The field follows the search of the results page, without opening the suggestions
+let fromAddress = false
+watch(() => route.query.search, (value) => {
+  const next = (value as string) || ''
+  if (next === searchQuery.value) return
+  fromAddress = true
+  searchQuery.value = next
+})
 
 watch(searchQuery, (val) => {
   activeIndex.value = -1
   if (debounceTimer) clearTimeout(debounceTimer)
+  if (fromAddress) {
+    fromAddress = false
+    results.value = []
+    isOpen.value = false
+    return
+  }
   if (!val || val.trim().length < 2) {
     results.value = []
     isOpen.value = false
@@ -64,42 +140,40 @@ watch(searchQuery, (val) => {
 
 function goToResults() {
   if (!searchQuery.value.trim()) return
-  isOpen.value = false
+  close()
   router.push({ path: '/producten', query: { search: searchQuery.value.trim() } })
 }
 
 function selectProduct(slug: string) {
-  isOpen.value = false
+  close()
   searchQuery.value = ''
   results.value = []
   router.push(`/producten/${slug}`)
 }
 
 function onSubmit() {
-  if (activeIndex.value >= 0 && activeIndex.value < results.value.length) {
-    selectProduct(results.value[activeIndex.value].slug)
-  } else {
-    goToResults()
-  }
+  const index = activeIndex.value
+  const suggestion = suggestions.value[index]
+  const product = results.value[index - suggestions.value.length]
+  if (isOpen.value && suggestion) selectSuggestion(suggestion)
+  else if (isOpen.value && product) selectProduct(product.slug)
+  else goToResults()
 }
 
 function onKeydown(e: KeyboardEvent) {
   if (!isOpen.value) return
 
+  const max = itemCount.value - 1
   if (e.key === 'ArrowDown') {
     e.preventDefault()
-    // +1 for the "View all results" item
-    const max = results.value.length > 0 ? results.value.length : 0
     activeIndex.value = activeIndex.value < max ? activeIndex.value + 1 : 0
     scrollToActive()
   } else if (e.key === 'ArrowUp') {
     e.preventDefault()
-    const max = results.value.length > 0 ? results.value.length : 0
     activeIndex.value = activeIndex.value > 0 ? activeIndex.value - 1 : max
     scrollToActive()
   } else if (e.key === 'Escape') {
-    isOpen.value = false
-    activeIndex.value = -1
+    close()
   }
 }
 
@@ -167,8 +241,30 @@ onBeforeUnmount(() => {
       <div
         v-if="isOpen && searchQuery.trim().length >= 2"
         ref="dropdownRef"
-        class="absolute z-50 left-0 right-0 mt-1 bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden max-h-[420px] overflow-y-auto"
+        class="absolute z-50 left-0 right-0 mt-1 bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden max-h-[calc(100vh-var(--header-h,65px)-1rem)] overflow-y-auto [scrollbar-width:thin]"
       >
+        <p v-if="carLabel" class="border-b border-gray-100 bg-gray-50 px-4 py-2 text-xs text-gray-600">Resultaten voor jouw {{ carLabel }}</p>
+
+        <button
+          v-for="(suggestion, idx) in suggestions"
+          :key="suggestion.key"
+          type="button"
+          :data-active="idx === activeIndex"
+          class="flex w-full cursor-pointer items-center gap-3 px-4 py-2 text-left hover:bg-gray-50"
+          :class="{ 'bg-gray-50': idx === activeIndex }"
+          @click="selectSuggestion(suggestion)"
+          @mouseenter="activeIndex = idx"
+        >
+          <span class="flex h-9 w-12 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-stripe-dark">
+            <component :is="suggestion.icon" class="h-4 w-4" aria-hidden="true" />
+          </span>
+          <span class="min-w-0">
+            <span class="block truncate text-sm font-semibold text-gray-900">{{ suggestion.label }}</span>
+            <span class="block truncate text-xs text-gray-500">{{ suggestion.hint }}</span>
+          </span>
+        </button>
+        <div v-if="suggestions.length" class="border-t border-gray-100" />
+
         <!-- Loading skeleton -->
         <div v-if="isLoading && results.length === 0" class="p-4 space-y-3">
           <div v-for="i in 3" :key="i" class="flex items-center gap-3 animate-pulse">
@@ -183,6 +279,7 @@ onBeforeUnmount(() => {
         <!-- No results -->
         <div v-else-if="!isLoading && results.length === 0" class="px-4 py-6 text-center text-sm text-gray-500">
           {{ t('search.noResults') }}
+          <p class="mt-1 text-xs">Controleer de spelling, zoek op een deel van het artikelnummer of <NuxtLink to="/contact" class="underline" @click="close">neem contact op</NuxtLink>.</p>
         </div>
 
         <!-- Results -->
@@ -190,11 +287,11 @@ onBeforeUnmount(() => {
           <button
             v-for="(product, idx) in results"
             :key="product.id"
-            :data-active="idx === activeIndex"
+            :data-active="suggestions.length + idx === activeIndex"
             class="flex items-center gap-3 w-full px-4 py-2.5 text-left hover:bg-gray-50 transition-colors cursor-pointer"
-            :class="{ 'bg-gray-50': idx === activeIndex }"
+            :class="{ 'bg-gray-50': suggestions.length + idx === activeIndex }"
             @click="selectProduct(product.slug)"
-            @mouseenter="activeIndex = idx"
+            @mouseenter="activeIndex = suggestions.length + idx"
           >
             <img
               :src="product.image || '/images/placeholder-product.svg'"
@@ -222,14 +319,14 @@ onBeforeUnmount(() => {
 
           <!-- View all results -->
           <button
-            :data-active="activeIndex === results.length"
+            :data-active="activeIndex === suggestions.length + results.length"
             class="flex items-center justify-center gap-2 w-full px-4 py-3 text-sm font-medium text-orange-600 hover:bg-orange-50 border-t border-gray-100 transition-colors cursor-pointer"
-            :class="{ 'bg-orange-50': activeIndex === results.length }"
+            :class="{ 'bg-orange-50': activeIndex === suggestions.length + results.length }"
             @click="goToResults"
-            @mouseenter="activeIndex = results.length"
+            @mouseenter="activeIndex = suggestions.length + results.length"
           >
             <Search class="w-4 h-4" />
-            {{ t('search.viewAll') }}
+            {{ total > results.length ? `Alle ${total} resultaten bekijken` : t('search.viewAll') }}
           </button>
         </template>
       </div>

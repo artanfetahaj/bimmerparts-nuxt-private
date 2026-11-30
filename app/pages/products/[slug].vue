@@ -70,9 +70,9 @@ const tabs = computed(() => [
   { id: 'ratings', label: t('productDetail.reviews') },
 ])
 const tabsEl = ref<HTMLElement | null>(null)
-// "Bekijk de uitvoeringen" under the price: open the tab and bring it into view
-const showFitment = async () => {
-  activeTab.value = 'fitment'
+// Links higher up on the page ("Beoordelingen", "Bekijk de uitvoeringen") open their tab and bring it into view
+const showTab = async (id: string) => {
+  activeTab.value = id
   await nextTick()
   tabsEl.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
@@ -584,7 +584,7 @@ useSeoMeta({
               <h1 class="text-2xl font-bold text-gray-900 -mt-2 mb-0 break-words">{{ product.name }}</h1>
               <div class="flex flex-col sm:flex-row sm:items-center mb-4 space-y-1 sm:space-y-0 min-w-0">
                 <div class="flex flex-col min-[375px]:flex-row min-[375px]:items-center min-w-0 flex-wrap">
-                  <span class="text-sm text-gray-900 underline break-words">{{ t('productDetail.reviews') }}</span>
+                  <button type="button" class="cursor-pointer text-left text-sm text-gray-900 underline break-words" @click="showTab('ratings')">{{ t('productDetail.reviews') }}</button>
                   <span class="text-sm text-gray-900 mx-1 hidden min-[375px]:inline">&bull;</span>
                   <span class="text-sm text-gray-900 hidden min-[375px]:inline break-words">{{ t('productDetail.brandOrigin') }}</span>
                   <img src="/images/Margin.png" alt="Flag" class="h-4 mx-1 hidden min-[375px]:inline flex-shrink-0" />
@@ -618,7 +618,7 @@ useSeoMeta({
             </div>
 
             <!-- Fitment for the car chosen in the header -->
-            <ProductFitment mode="status" :compatibility="product.compatibility" @show-list="showFitment" />
+            <ProductFitment mode="status" :compatibility="product.compatibility" @show-list="showTab('fitment')" />
 
             <!-- Product Attributes -->
             <div v-if="attributes.length > 0" class="space-y-4">
@@ -746,10 +746,6 @@ useSeoMeta({
                 <span class="font-medium text-gray-600">{{ t('productDetail.weight') }}:</span>
                 <span class="text-gray-900 text-right">{{ product.weight }} kg</span>
               </div>
-              <div v-if="product.packaging" class="flex justify-between py-2 border-b border-gray-100 gap-2">
-                <span class="font-medium text-gray-600">{{ t('productDetail.packaging') }}:</span>
-                <span class="text-gray-900 text-right">{{ product.packaging }}</span>
-              </div>
               <div v-if="deliveryLabel" class="flex justify-between py-2 border-b border-gray-100 gap-2">
                 <span class="font-medium text-gray-600">{{ t('productDetail.deliveryTime') }}:</span>
                 <span class="text-gray-900 text-right">{{ deliveryLabel }}</span>
@@ -764,7 +760,7 @@ useSeoMeta({
               </div>
             </div>
             <div
-              v-if="!product.product_number && !brandName && !product.weight && !product.packaging && !product.sold_unit && !deliveryLabel"
+              v-if="!product.product_number && !brandName && !product.weight && !product.sold_unit && !deliveryLabel"
               class="text-gray-500 italic"
             >
               {{ t('productDetail.noDetails') }}

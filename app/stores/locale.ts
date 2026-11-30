@@ -953,7 +953,7 @@ const messages: Record<SupportedLocale, Record<string, string>> = {
     'productDetail.description': 'Beschrijving',
     'productDetail.specifications': 'Specificaties',
     'productDetail.fitment': 'Past op',
-    'productDetail.reviews': 'Beoordeel',
+    'productDetail.reviews': 'Beoordelingen',
     'productDetail.relatedProducts': 'Gerelateerde Producten',
     'productDetail.viewFullscreen': 'Volledig scherm bekijken',
     'productDetail.inStock': 'Op Voorraad',
