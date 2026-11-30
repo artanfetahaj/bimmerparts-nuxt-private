@@ -208,6 +208,8 @@ export default defineNuxtConfig({
         includeSubdomains: true,
         preload: true,
       },
+      // The default (credentialless) makes the browser refuse cross-origin iframes that do not opt in, such as the Google Maps embed on /contact
+      crossOriginEmbedderPolicy: false,
       xFrameOptions: 'DENY',
       xContentTypeOptions: 'nosniff',
       referrerPolicy: 'strict-origin-when-cross-origin',
