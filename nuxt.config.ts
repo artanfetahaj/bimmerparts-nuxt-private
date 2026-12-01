@@ -120,16 +120,14 @@ export default defineNuxtConfig({
       },
 
       link: [
-        // Favicon
-        {
-          rel: 'icon',
-          type: 'image/png',
-          href: '/favicon/favicon1.png',
-        },
-        {
-          rel: 'apple-touch-icon',
-          href: '/favicon/favicon1.png',
-        },
+        // Favicon: the stripes on a full white square without rounded corners of its own. Google crops it into a circle
+        // and iOS/Android round it, so the corners must be white too (the old one had black corners that showed).
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon/favicon.svg' },
+        { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/favicon/favicon-96x96.png' },
+        { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/favicon/favicon-48x48.png' },
+        { rel: 'shortcut icon', href: '/favicon.ico' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/favicon/apple-touch-icon.png' },
+        { rel: 'manifest', href: '/favicon/site.webmanifest' },
       ],
 
       meta: [

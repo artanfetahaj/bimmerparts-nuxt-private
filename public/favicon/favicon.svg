@@ -1,17 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- White background with rounded corners -->
-  <rect width="512" height="512" rx="80" fill="#ffffff"/>
-
-  <!-- B - black -->
-  <text x="52" y="320" font-family="Arial Black, Arial" font-weight="900" font-size="280" fill="#1a1a1a">B</text>
-
-  <!-- P - gold -->
-  <text x="248" y="320" font-family="Arial Black, Arial" font-weight="900" font-size="280" fill="#c9a84c">P</text>
-
-  <!-- Three diagonal stripes -->
-  <g transform="translate(110, 345)">
-    <polygon points="0,55 38,0 68,0 30,55" fill="#e8472a"/>
-    <polygon points="48,55 86,0 116,0 78,55" fill="#3d4349"/>
-    <polygon points="96,55 134,0 164,0 126,55" fill="#4a8fc1"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 1300 1300">
+  <!-- BimmerParts favicon: the three logo stripes on a full white square. No rounded corners of its own: Google crops
+       favicons into a circle and iOS/Android round them, so any other colour in the corners would show. The stripes
+       stay well inside the inscribed circle (furthest point at about 81% of its radius). -->
+  <rect x="-20" y="-30" width="1300" height="1300" fill="#ffffff"/>
+  <polygon fill="#e84e1b" points="376,418 546,418 310,812 140,812"/>
+  <polygon fill="#2b3a42" points="715,305 920,305 542,935 337,935"/>
+  <polygon fill="#35a8e0" points="949,418 1119,418 883,812 713,812"/>
 </svg>
