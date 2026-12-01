@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { Trash2 } from 'lucide-vue-next'
 import { useCart } from '@/stores/cart'
 import { useLocale } from '@/stores/locale'
+import { useCarVariantStore } from '@/stores/car-variant.store'
 import productService from '../services/product'
 import ordersService from '../services/orders'
 
@@ -66,7 +67,9 @@ const handleQuantityChange = async (item: any) => {
   }
 }
 
-// Frequently bought together — powered by Apriori / market basket analysis
+// Frequently bought together — powered by Apriori / market basket analysis.
+// Only what fits the car the visitor chose (or fits every car); a different car reloads them.
+const carStore = useCarVariantStore()
 const basketRecommendations = ref<any[]>([])
 const isLoadingRecommendations = ref(false)
 
@@ -93,7 +96,10 @@ const loadBasketRecommendations = async () => {
       return
     }
 
-    basketRecommendations.value = await productService.getBasketRecommendations(uniqueUuids, 5)
+    basketRecommendations.value = await productService.getBasketRecommendations(uniqueUuids, 5, {
+      variantId: carStore.selectedVariant?.id,
+      modelId: carStore.selectedModel?.id,
+    })
   } catch (error) {
     console.error('Failed to load basket recommendations:', error)
     basketRecommendations.value = []
@@ -103,6 +109,7 @@ const loadBasketRecommendations = async () => {
 }
 
 watch(cartItems, () => { loadBasketRecommendations() }, { immediate: true, deep: true })
+watch(() => [carStore.selectedVariant?.id, carStore.selectedModel?.id], () => { loadBasketRecommendations() })
 </script>
 
 <template>

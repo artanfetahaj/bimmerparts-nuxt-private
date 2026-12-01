@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useCart } from '@/stores/cart'
 import { useWishlist } from '@/stores/wishlist'
 import { useLocale } from '@/stores/locale'
+import { useCarVariantStore } from '@/stores/car-variant.store'
 import authService from '@/services/auth'
 import productService from '@/services/product'
 import xss from 'xss'
@@ -243,11 +244,16 @@ const deliveryLabel = computed(() => {
 const formatPrice = (val: number) => val.toFixed(2).replace('.', ',')
 
 // ─── Similar products ─────────────────────────────────────────────────────────
+// Only what fits the car the visitor chose (or fits every car); a different car reloads them
+const carStore = useCarVariantStore()
+const chosenCar = computed(() => ({ variantId: carStore.selectedVariant?.id, modelId: carStore.selectedModel?.id }))
+watch(chosenCar, () => loadSimilarProducts())
+
 const loadSimilarProducts = async () => {
   if (!product.value) { similarProducts.value = []; return }
   isLoadingSimilarProducts.value = true
   try {
-    similarProducts.value = await productService.getRelatedByProduct(product.value.id, 8)
+    similarProducts.value = await productService.getRelatedByProduct(product.value.id, 8, chosenCar.value)
   } catch {
     similarProducts.value = []
   } finally {

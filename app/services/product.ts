@@ -94,9 +94,14 @@ class ProductService {
     }
   }
 
-  async getRelatedByProduct(productId: string, limit = 8): Promise<any[]> {
+  /** The chosen car as the related and basket endpoints take it: they then only offer what fits it (or every car). */
+  carParams(car?: { variantId?: string | null; modelId?: string | null }) {
+    return { car_variant: car?.variantId || undefined, car_model: car?.modelId || undefined }
+  }
+
+  async getRelatedByProduct(productId: string, limit = 8, car?: { variantId?: string | null; modelId?: string | null }): Promise<any[]> {
     try {
-      const response = await api.get(`/products/${productId}/related`, { params: { limit } })
+      const response = await api.get(`/products/${productId}/related`, { params: { limit, ...this.carParams(car) } })
       const data = response.data?.data ?? response.data ?? []
       return Array.isArray(data) ? data : []
     } catch (error) {
@@ -560,7 +565,7 @@ class ProductService {
     return Array.from(collected.values()).slice(0, Math.max(1, limit ?? 5))
   }
 
-  async getBasketRecommendations(productUuids: string[], limit = 5): Promise<any[]> {
+  async getBasketRecommendations(productUuids: string[], limit = 5, car?: { variantId?: string | null; modelId?: string | null }): Promise<any[]> {
     if (productUuids.length === 0) return []
 
     const excludeSet = new Set(productUuids)
@@ -570,7 +575,7 @@ class ProductService {
       productUuids.map(async (uuid) => {
         try {
           const response = await api.get('/basket-analysis/recommendations', {
-            params: { product_id: uuid, limit, min_support: 0.001, min_confidence: 0.01, min_lift: 0.1 },
+            params: { product_id: uuid, limit, ...this.carParams(car) },
           })
           const rules: any[] = response.data?.data ?? []
           rules.forEach((rule) => {
@@ -595,8 +600,8 @@ class ProductService {
       })
     )
 
-    // Sort by lift desc so the strongest associations appear first
-    const sorted = Array.from(collected.values()).sort((a, b) => b._lift - a._lift)
+    // Most often bought along first (confidence), the same order the API uses; lift favours rare products
+    const sorted = Array.from(collected.values()).sort((a, b) => b._confidence - a._confidence || b._lift - a._lift)
 
     // Fetch full product details (image, price, etc.) for the top results
     const topIds = sorted.slice(0, limit).map((p) => p.id)
