@@ -69,6 +69,13 @@ api.interceptors.request.use(
     if (token) config.headers.Authorization = `Bearer ${token}`
     const sessionId = getSessionId()
     if (sessionId) config.headers['X-Session-ID'] = sessionId
+
+    // Server side only (never in the browser bundle): the pages are rendered on Vercel, whose addresses all share one rate
+    // limit at the API. The secret makes the API count these calls separately, so a crawler cannot use up the limit of the shop.
+    if (import.meta.server) {
+      const shopKey = process.env.NUXT_SHOP_SERVER_KEY
+      if (shopKey) config.headers['X-Shop-Key'] = shopKey
+    }
     return config
   },
   (error) => Promise.reject(error),

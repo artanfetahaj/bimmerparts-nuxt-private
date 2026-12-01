@@ -119,7 +119,7 @@ class ProductService {
     try {
       const response = await api.get(`/products/slug/${slug}`, {
         params: {
-          'with[]': ['category', 'subcategory', 'brand', 'supplier', 'car_variants.model'],
+          'with[]': ['category', 'subcategory', 'brand', 'car_variants.model'],
         },
       })
       return response.data
