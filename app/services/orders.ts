@@ -1,22 +1,50 @@
 import api from './api'
 
-export interface OrderItem {
-  id: number
-  title: string
-  price: number
+export interface CustomerOrderItem {
+  product_name: string
+  product_sku?: string | null
+  unit_price: number | string
   quantity: number
-  image?: string
+  total_price: number | string
+  selected_options?: Record<string, string> | null
+  product: { id: string; slug: string | null; image: string | null } | null
 }
 
-export interface Order {
-  id: number
-  number?: string
-  status: 'completed' | 'canceled' | 'pending' | string
-  total: number
-  date?: string
-  created_at?: string
-  items?: OrderItem[]
-  shipping_method?: string
+export interface TrackingLink {
+  carrier: string
+  carrier_label: string
+  code: string
+  url: string | null
+}
+
+export interface CustomerOrder {
+  id: string
+  order_number: string
+  status: string
+  payment_status: string
+  payment_method: string | null
+  shipping_method: string | null
+  shipping_address: string | null
+  billing_address: string | null
+  subtotal: number | string
+  tax_amount: number | string
+  shipping_cost: number | string
+  total_amount: number | string
+  created_at: string | null
+  paid_at: string | null
+  shipped_at: string | null
+  delivered_at: string | null
+  has_invoice: boolean
+  tracking_links: TrackingLink[]
+  order_items: CustomerOrderItem[]
+}
+
+export type OrderFilter = 'all' | 'open' | 'shipped' | 'completed' | 'cancelled'
+
+export interface CustomerOrderPage {
+  orders: CustomerOrder[]
+  currentPage: number
+  lastPage: number
 }
 
 export interface CreateOrderPayload {
@@ -64,19 +92,19 @@ export interface InitiatePaymentResponse {
 }
 
 class OrdersService {
-  async list(): Promise<Order[]> {
-    const res = await api.get('/customer/orders')
-    const raw = res.data?.data || []
-    return raw.map((o: any) => ({
-      id: o.id,
-      number: o.order_number || o.number || String(o.id),
-      status: (o.status || '').toLowerCase(),
-      total: typeof o.total_amount === 'number' ? o.total_amount : parseFloat(o.total_amount || o.total || 0),
-      date: o.formatted_date || o.created_at?.substring(0, 10),
-      created_at: o.created_at,
-      items: o.order_items || o.items || [],
-      image: o.items?.[0]?.product?.image || null,
-    }))
+  async list(params: { page?: number; filter?: OrderFilter; search?: string } = {}): Promise<CustomerOrderPage> {
+    const res = await api.get('/customer/orders', {
+      params: {
+        page: params.page || 1,
+        filter: params.filter && params.filter !== 'all' ? params.filter : undefined,
+        search: params.search || undefined,
+      },
+    })
+    return {
+      orders: res.data?.data || [],
+      currentPage: res.data?.pagination?.current_page || 1,
+      lastPage: res.data?.pagination?.last_page || 1,
+    }
   }
 
   async createOrder(payload: CreateOrderPayload): Promise<CreateOrderResponse> {
@@ -120,7 +148,7 @@ class OrdersService {
     return res.data || { payment_status: 'pending', order_status: 'pending' }
   }
 
-  async getDetail(orderNumber: string): Promise<any> {
+  async getDetail(orderNumber: string): Promise<CustomerOrder> {
     const res = await api.get(`/customer/orders/${orderNumber}`)
     return res.data?.data || null
   }
@@ -130,7 +158,7 @@ class OrdersService {
     const url = URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }))
     const a = document.createElement('a')
     a.href = url
-    a.download = `invoice_${orderNumber}.pdf`
+    a.download = `factuur_${orderNumber}.pdf`
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)

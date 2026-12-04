@@ -12,7 +12,14 @@ definePageMeta({ middleware: 'auth' })
 const { t } = useLocale()
 
 type TabKey = 'personal' | 'security' | 'orders'
-const activeTab = ref<TabKey>('personal')
+const route = useRoute()
+const router = useRouter()
+
+// The tab is in the address bar (/account?tab=orders), orders come first: that is what most visits are for
+const activeTab = computed<TabKey>(() => {
+  const tab = route.query.tab
+  return tab === 'personal' || tab === 'security' ? tab : 'orders'
+})
 
 // Validate token freshness after mount; kick out if expired
 onMounted(async () => {
@@ -21,13 +28,13 @@ onMounted(async () => {
 })
 
 const tabs = computed<{ key: TabKey; label: string }[]>(() => [
+  { key: 'orders', label: t('account.orders') },
   { key: 'personal', label: t('account.personalInfo') },
-  { key: 'security', label: t('account.security') },
-  { key: 'orders', label: t('account.orders') }
+  { key: 'security', label: t('account.security') }
 ])
 
 const setTab = (key: TabKey) => {
-  activeTab.value = key
+  router.push({ query: { tab: key } })
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
@@ -50,13 +57,13 @@ const confirmLogout = async () => {
           v-for="tab in tabs"
           :key="tab.key"
           @click="setTab(tab.key)"
-          class="flex-1 flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-sm font-semibold transition-colors"
-          :class="activeTab === tab.key ? 'bg-orange-500 text-white' : 'text-slate-600 hover:bg-gray-50'"
+          class="min-w-0 flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-sm font-semibold transition-colors"
+          :class="activeTab === tab.key ? 'flex-[3] bg-orange-500 text-white' : 'flex-1 text-slate-600 hover:bg-gray-50'"
         >
           <User v-if="tab.key === 'personal'" class="h-4 w-4 shrink-0" />
           <ShieldCheck v-else-if="tab.key === 'security'" class="h-4 w-4 shrink-0" />
           <ShoppingBag v-else class="h-4 w-4 shrink-0" />
-          <span class="hidden sm:inline truncate">{{ tab.label }}</span>
+          <span class="truncate" :class="activeTab === tab.key ? 'inline' : 'hidden sm:inline'">{{ tab.label }}</span>
         </button>
         <button
           @click="showLogoutDialog = true"
