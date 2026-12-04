@@ -44,7 +44,9 @@ const handleLogin = async () => {
     })
 
     if (response.success) {
-      await router.push('/account')
+      // Back to the page that asked for the login, but only within this site
+      const redirect = router.currentRoute.value.query.redirect
+      await router.push(typeof redirect === 'string' && /^\/(?![\/\\])/.test(redirect) ? redirect : '/account')
     }
   } catch (error: any) {
     const apiError = error as ApiError

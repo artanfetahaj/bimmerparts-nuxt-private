@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
 import { ChevronLeft, ChevronRight, Package, Check, Search, Download, ExternalLink } from 'lucide-vue-next'
 import ordersService, { type CustomerOrder, type OrderFilter } from '../../services/orders'
+import authService from '../../services/auth'
 import { useLocale } from '../../stores/locale'
 import {
   toneClass, orderTone, paymentTone, orderStatusKey, paymentStatusKey, orderNextKey, orderTimeline,
@@ -22,6 +23,18 @@ const lastPage = ref(1)
 const isLoading = ref(true)
 const listFailed = ref(false)
 let listRequest = 0
+const emailVerified = ref(true)
+const mailState = ref<'idle' | 'sending' | 'sent' | 'failed'>('idle')
+
+const sendVerification = async () => {
+  mailState.value = 'sending'
+  try {
+    await authService.sendEmailVerification()
+    mailState.value = 'sent'
+  } catch {
+    mailState.value = 'failed'
+  }
+}
 
 const loadOrders = async (nextPage = 1) => {
   const request = ++listRequest
@@ -34,6 +47,7 @@ const loadOrders = async (nextPage = 1) => {
     orders.value = nextPage === 1 ? result.orders : [...orders.value, ...result.orders]
     page.value = result.currentPage
     lastPage.value = result.lastPage
+    emailVerified.value = result.emailVerified
   } catch {
     if (request === listRequest) listFailed.value = true
   } finally {
@@ -301,6 +315,22 @@ const firstImage = (order: CustomerOrder) => order.order_items.find(item => item
     <!-- ── All orders ────────────────────────────────────────────────────── -->
     <div v-else>
       <h1 class="text-lg font-semibold text-gray-900 mb-4">{{ t('orders.title') }}</h1>
+
+      <div v-if="!emailVerified" class="mb-4 rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm">
+        <p class="font-semibold text-gray-900">{{ t('verify.noticeTitle') }}</p>
+        <p class="text-gray-700 mt-1">{{ t('verify.noticeText') }}</p>
+        <p v-if="mailState === 'sent'" class="mt-3 font-medium text-green-700" role="status">{{ t('verify.sent') }}</p>
+        <button
+          v-else
+          type="button"
+          :disabled="mailState === 'sending'"
+          class="mt-3 rounded-xl bg-orange-500 hover:bg-orange-600 px-4 py-2 font-semibold text-zinc-900 disabled:opacity-60"
+          @click="sendVerification"
+        >
+          {{ t('verify.send') }}
+        </button>
+        <p v-if="mailState === 'failed'" class="mt-2 text-red-600">{{ t('verify.sendFailed') }}</p>
+      </div>
 
       <div class="relative mb-3 sm:max-w-xs">
         <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />

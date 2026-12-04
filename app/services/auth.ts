@@ -119,6 +119,16 @@ class AuthService {
     }
   }
 
+  /** Sends the mail with the link that confirms the email address of the logged-in customer. */
+  async sendEmailVerification(): Promise<void> {
+    await api.post('/customer/email/send-verification')
+  }
+
+  /** Confirms the address with the token from that link; only works for the account it was sent to. */
+  async verifyEmail(token: string): Promise<void> {
+    await api.post('/customer/email/verify', { token })
+  }
+
   /**
    * Logout customer
    */

@@ -45,6 +45,8 @@ export interface CustomerOrderPage {
   orders: CustomerOrder[]
   currentPage: number
   lastPage: number
+  /** Without a confirmed address, orders placed without an account are not listed */
+  emailVerified: boolean
 }
 
 export interface CreateOrderPayload {
@@ -104,6 +106,7 @@ class OrdersService {
       orders: res.data?.data || [],
       currentPage: res.data?.pagination?.current_page || 1,
       lastPage: res.data?.pagination?.last_page || 1,
+      emailVerified: res.data?.email_verified !== false,
     }
   }
 
